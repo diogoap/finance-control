@@ -310,3 +310,12 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Segmented control (SelectButton): equal-width segments, fills the row on phones */
+.fc-segmented.p-selectbutton {
+  display: inline-flex;
+}
+.fc-segmented.p-selectbutton .p-togglebutton {
+  flex: 1 1 0;
+  justify-content: center;
+}

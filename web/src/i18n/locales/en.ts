@@ -619,6 +619,11 @@ export default {
       accounts: 'Accounts',
       noAccounts: 'No active accounts yet.',
       noData: 'No entries in this period.',
+      showAll: 'Show all ({count})',
+      showLess: 'Show less',
+      ofIncome: '{pct}% of income',
+      totals: 'Totals',
+      others: 'Others',
     },
     login: {
       title: 'Sign in',

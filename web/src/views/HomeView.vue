@@ -1,155 +1,129 @@
 <template>
-  <div class="container mx-auto px-4 py-4">
-    <Toolbar class="mb-3">
-      <template #start>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.beginYear')"
-            :label="$t('home.navigation.beginYearLabel')"
-            @click="navigate('beginYear')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.prevMonth')"
-            :label="$t('home.navigation.prevMonthLabel')"
-            @click="navigate('prev')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.currentMonth')"
-            :label="$t('home.navigation.currentMonthLabel')"
-            @click="navigate('actual')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.nextMonth')"
-            :label="$t('home.navigation.nextMonthLabel')"
-            @click="navigate('next')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.endYear')"
-            :label="$t('home.navigation.endYearLabel')"
-            @click="navigate('endYear')"
-          />
-        </div>
+  <div>
+    <PageHeader :title="$t('ui.home.title')">
+      <template #summary>
+        <span>{{ mode === 'forecast' ? $t('ui.home.forecastHint') : $t('ui.home.actualHint') }}</span>
       </template>
+    </PageHeader>
 
-      <template #end>
-        <div class="hidden md:flex flex-wrap items-center gap-2">
-          <DatePicker
-            v-model="dateBegin"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <DatePicker
-            v-model="dateEnd"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <Button :label="$t('home.filter')" size="small" severity="secondary" @click="fetchAll" />
-        </div>
-      </template>
-    </Toolbar>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <PeriodSwitcher />
+      <SelectButton
+        v-model="mode"
+        :options="modeOptions"
+        option-label="label"
+        option-value="value"
+        :allow-empty="false"
+        class="fc-segmented w-full sm:w-auto"
+        :aria-label="$t('ui.home.title')"
+      />
+    </div>
 
-    <section class="mb-4">
-      <h2 class="text-sm font-semibold mb-2">{{ $t('home.forecasts') }}</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <TotalsSummary :bucket="allBucket" />
-        <AccountsBox :accounts="allBucket.accounts" />
-        <CategoryBox
-          :title="$t('home.categoryBox.incomes')"
-          severity="success"
-          :categories="allBucket.categories"
-          type="Receita"
-          storage-key="home.categoryBox.view.forecasts.incomes"
-        />
-        <CategoryBox
-          :title="$t('home.categoryBox.expenses')"
-          severity="danger"
-          :categories="allBucket.categories"
+    <div class="mb-4 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+      <KpiCard :label="$t('ui.home.income')" icon="pi pi-arrow-down-left" tone="positive" :loading="loading">
+        <MoneyAmount :value="bucket.totalIncomes" />
+      </KpiCard>
+      <KpiCard :label="$t('ui.home.expenses')" icon="pi pi-arrow-up-right" tone="negative" :loading="loading">
+        <MoneyAmount :value="bucket.totalExpenses" />
+        <template v-if="spentShare !== null" #hint>
+          {{ $t('ui.home.ofIncome', { pct: spentShare }) }}
+        </template>
+      </KpiCard>
+      <KpiCard :label="$t('ui.home.periodBalance')" icon="pi pi-chart-line" :loading="loading">
+        <MoneyAmount :value="bucket.partialBalance" tone="auto" />
+        <template #hint>
+          {{ $t('ui.home.previousBalance') }} <MoneyAmount :value="bucket.previousBalance" />
+        </template>
+      </KpiCard>
+      <KpiCard :label="$t('ui.home.finalBalance')" icon="pi pi-wallet" featured :loading="loading">
+        <MoneyAmount :value="bucket.actualBalance" />
+        <template #hint>
+          {{ $t('ui.home.loans') }} <MoneyAmount :value="bucket.totalLoans" />
+        </template>
+      </KpiCard>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div class="flex flex-col gap-4 lg:col-span-2">
+        <CategoryBreakdown
+          :title="$t('ui.home.expensesByCategory')"
           type="Despesa"
-          storage-key="home.categoryBox.view.forecasts.expenses"
+          :categories="bucket.categories"
+          :loading="loading"
+        />
+        <CategoryBreakdown
+          :title="$t('ui.home.incomeByCategory')"
+          type="Receita"
+          :categories="bucket.categories"
+          :loading="loading"
         />
       </div>
-    </section>
-
-    <section>
-      <h2 class="text-sm font-semibold mb-2">{{ $t('home.cashbox') }}</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        <TotalsSummary :bucket="completedBucket" />
-        <AccountsBox :accounts="completedBucket.accounts" />
-        <CategoryBox
-          :title="$t('home.categoryBox.incomes')"
-          severity="success"
-          :categories="completedBucket.categories"
-          type="Receita"
-          storage-key="home.categoryBox.view.cashbox.incomes"
-        />
-        <CategoryBox
-          :title="$t('home.categoryBox.expenses')"
-          severity="danger"
-          :categories="completedBucket.categories"
-          type="Despesa"
-          storage-key="home.categoryBox.view.cashbox.expenses"
-        />
-      </div>
-    </section>
-
-    <div
-      v-if="loading"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/20 pointer-events-none"
-    >
-      <ProgressSpinner />
+      <AccountsCard :accounts="bucket.accounts" :loading="loading" class="lg:self-start" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
-import Button from 'primevue/button';
-import Toolbar from 'primevue/toolbar';
-import DatePicker from 'primevue/datepicker';
-import ProgressSpinner from 'primevue/progressspinner';
+import { computed, onMounted, ref, watch } from 'vue';
+import SelectButton from 'primevue/selectbutton';
 import { useToast } from 'primevue/usetoast';
 import { useI18n } from 'vue-i18n';
+import PageHeader from '../components/ui/PageHeader.vue';
+import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';
+import KpiCard from '../components/ui/KpiCard.vue';
+import MoneyAmount from '../components/ui/MoneyAmount.vue';
 import { useTotals, emptyBucket } from '../composables/useTotals';
-import {
-  getActualMonth,
-  getBeginOfYear,
-  getEndOfYear,
-  getNextMonth,
-  getPreviousMonth,
-} from '../lib/dateUtils';
-import TotalsSummary from './home/TotalsSummary.vue';
-import AccountsBox from './home/AccountsBox.vue';
-import CategoryBox from './home/CategoryBox.vue';
+import { usePeriod } from '../composables/usePeriod';
+import CategoryBreakdown from './home/CategoryBreakdown.vue';
+import AccountsCard from './home/AccountsCard.vue';
+
+type Mode = 'forecast' | 'actual';
+const MODE_KEY = 'home.mode';
 
 const toast = useToast();
 const { t } = useI18n();
 const { totals, loading, fetchAll: fetchTotals } = useTotals();
+const { begin, end } = usePeriod();
 
-const { begin: initialBegin, end: initialEnd } = getActualMonth();
-const dateBegin = ref<Date | null>(initialBegin);
-const dateEnd = ref<Date | null>(initialEnd);
+const mode = ref<Mode>(readMode());
+const modeOptions = computed(() => [
+  { value: 'forecast', label: t('ui.home.forecast') },
+  { value: 'actual', label: t('ui.home.actual') },
+]);
 
-const allBucket = computed(() => totals.value?.current.all ?? emptyBucket());
-const completedBucket = computed(() => totals.value?.current.completed ?? emptyBucket());
+// Forecast = every entry in the period; Actual = only paid / received ones.
+const bucket = computed(() => {
+  const current = totals.value?.current;
+  if (!current) return emptyBucket();
+  return mode.value === 'forecast' ? current.all : current.completed;
+});
+
+const spentShare = computed(() => {
+  const income = bucket.value.totalIncomes;
+  return income > 0 ? Math.round((bucket.value.totalExpenses / income) * 100) : null;
+});
 
 onMounted(fetchAll);
+watch([begin, end], fetchAll);
+watch(mode, (value) => {
+  try {
+    window.localStorage.setItem(MODE_KEY, value);
+  } catch {
+    // storage unavailable (private mode): the choice just isn't remembered
+  }
+});
+
+function readMode(): Mode {
+  try {
+    return window.localStorage.getItem(MODE_KEY) === 'actual' ? 'actual' : 'forecast';
+  } catch {
+    return 'forecast';
+  }
+}
 
 async function fetchAll() {
-  if (!dateBegin.value || !dateEnd.value) return;
   try {
-    await fetchTotals(dateBegin.value, dateEnd.value);
+    await fetchTotals(begin.value, end.value);
   } catch (err) {
     toast.add({
       severity: 'error',
@@ -157,31 +131,6 @@ async function fetchAll() {
       life: 6000,
     });
   }
-}
-
-function navigate(target: 'beginYear' | 'prev' | 'actual' | 'next' | 'endYear') {
-  const base = dateBegin.value ?? new Date();
-  let range;
-  switch (target) {
-    case 'beginYear':
-      range = getBeginOfYear(base);
-      break;
-    case 'prev':
-      range = getPreviousMonth(base);
-      break;
-    case 'actual':
-      range = getActualMonth();
-      break;
-    case 'next':
-      range = getNextMonth(base);
-      break;
-    case 'endYear':
-      range = getEndOfYear(base);
-      break;
-  }
-  dateBegin.value = range.begin;
-  dateEnd.value = range.end;
-  fetchAll();
 }
 
 function extractStatus(err: unknown): number | string {

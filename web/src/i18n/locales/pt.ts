@@ -619,6 +619,11 @@ export default {
       accounts: 'Contas',
       noAccounts: 'Nenhuma conta ativa ainda.',
       noData: 'Nenhum lançamento no período.',
+      showAll: 'Ver todas ({count})',
+      showLess: 'Ver menos',
+      ofIncome: '{pct}% das receitas',
+      totals: 'Totais',
+      others: 'Outros',
     },
     login: {
       title: 'Entrar',

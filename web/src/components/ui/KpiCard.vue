@@ -8,7 +8,7 @@
     ]"
   >
     <div class="flex items-center justify-between gap-3">
-      <span :class="['text-sm font-medium', featured ? 'text-white/80' : 'text-muted-color']">{{ label }}</span>
+      <span :class="['text-[13px] font-medium md:text-sm', featured ? 'text-white/80' : 'text-muted-color']">{{ label }}</span>
       <span
         v-if="icon"
         :class="['flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', iconClass]"
