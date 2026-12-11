@@ -17,7 +17,6 @@ export type NewAccount = Omit<Account, '_id' | 'user_id' | '_currency'>;
 export function useAccounts() {
   const rows = ref<Account[]>([]);
   const loading = ref(false);
-  const selected = ref<Account | null>(null);
   const listDisabled = ref(false);
 
   async function fetchAll() {
@@ -26,7 +25,6 @@ export function useAccounts() {
       const filter = listDisabled.value ? '' : 'enabled=true';
       const { data } = await api.get<Account[]>(`/accounts?${filter}`);
       rows.value = data;
-      selected.value = null;
     } finally {
       loading.value = false;
     }
@@ -54,7 +52,6 @@ export function useAccounts() {
   return {
     rows,
     loading,
-    selected,
     listDisabled,
     fetchAll,
     getById,

@@ -42,7 +42,6 @@ function buildCurrentMonthFilter(): string {
 export function useLoans() {
   const rows = ref<Loan[]>([]);
   const loading = ref(false);
-  const selected = ref<Loan | null>(null);
   const listPaid = ref(false);
   const balance = ref<number>(0);
 
@@ -56,7 +55,6 @@ export function useLoans() {
       ]);
       rows.value = loansResp.data;
       balance.value = balanceResp.data?.current?.all?.partialBalance ?? 0;
-      selected.value = null;
     } finally {
       loading.value = false;
     }
@@ -87,7 +85,6 @@ export function useLoans() {
   return {
     rows,
     loading,
-    selected,
     listPaid,
     balance,
     fetchAll,

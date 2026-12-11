@@ -15,7 +15,6 @@ export type NewCategory = Omit<Category, '_id'>;
 export function useCategories() {
   const rows = ref<Category[]>([]);
   const loading = ref(false);
-  const selected = ref<Category | null>(null);
   const listDisabled = ref(false);
 
   async function fetchAll() {
@@ -24,7 +23,6 @@ export function useCategories() {
       const filter = listDisabled.value ? '' : 'enabled=true';
       const { data } = await api.get<Category[]>(`/categories?${filter}`);
       rows.value = data;
-      selected.value = null;
     } finally {
       loading.value = false;
     }
@@ -52,7 +50,6 @@ export function useCategories() {
   return {
     rows,
     loading,
-    selected,
     listDisabled,
     fetchAll,
     getById,

@@ -61,7 +61,6 @@ export function compareDetails(a: IncomeDetail, b: IncomeDetail): number {
 export function useIncomes() {
   const rows = ref<Income[]>([]);
   const loading = ref(false);
-  const selected = ref<Income | null>(null);
   const balance = ref<number>(0);
 
   async function fetchAll(begin: Date, end: Date) {
@@ -74,7 +73,6 @@ export function useIncomes() {
       ]);
       rows.value = incomesResp.data;
       balance.value = balanceResp.data?.current?.all?.partialBalance ?? 0;
-      selected.value = null;
     } finally {
       loading.value = false;
     }
@@ -105,7 +103,6 @@ export function useIncomes() {
   return {
     rows,
     loading,
-    selected,
     balance,
     fetchAll,
     getById,

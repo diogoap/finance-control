@@ -1,175 +1,115 @@
 <template>
-  <div class="container mx-auto px-4 py-6">
-    <div class="flex items-center justify-between mb-4 gap-4">
-      <h1 class="text-xl font-semibold">{{ $t('transfers.title') }}</h1>
-      <div class="flex items-baseline gap-2">
-        <span class="text-sm text-slate-500">{{ $t('transfers.balanceLabel') }}</span>
-        <span :class="['font-semibold', balanceClass]">{{ formatNumber(balance) }}</span>
+  <div>
+    <PageHeader
+      :title="$t('transfers.title')"
+      :primary-label="$t('ui.new.transfer')"
+      @primary="openTransfer('new', null)"
+    >
+      <template #summary>
+        <span>{{ $t('ui.list.balance') }}</span>
+        <MoneyAmount :value="balance" tone="auto" class="font-semibold" />
+      </template>
+    </PageHeader>
+
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <PeriodSwitcher />
+      <div class="w-full sm:w-64 lg:w-72">
+        <ToolbarSearch v-model="searchTerm" :placeholder="$t('transfers.searchPlaceholder')" />
       </div>
     </div>
 
-    <Toolbar class="mb-4">
-      <template #start>
-        <div class="flex gap-2 flex-wrap">
-          <Button
-            icon="pi pi-plus"
-            severity="primary"
-            size="small"
-            :aria-label="$t('transfers.tooltips.add')"
-            v-tooltip.bottom="$t('transfers.tooltips.add')"
-            @click="openTransfer('new', null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-pencil"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('transfers.tooltips.edit')"
-            v-tooltip.bottom="$t('transfers.tooltips.edit')"
-            @click="openTransfer('edit', selected?._id ?? null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-trash"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('transfers.tooltips.delete')"
-            v-tooltip.bottom="$t('transfers.tooltips.delete')"
-            @click="selected && confirmDeleteFor(selected._id)"
-          />
-          <ToolbarSearch
-            v-model="searchTerm"
-            :placeholder="$t('transfers.searchPlaceholder')"
-          />
-        </div>
-      </template>
-
-      <template #center>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.beginYear')"
-            :label="$t('home.navigation.beginYearLabel')"
-            @click="navigate('beginYear')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.prevMonth')"
-            :label="$t('home.navigation.prevMonthLabel')"
-            @click="navigate('prev')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.currentMonth')"
-            :label="$t('home.navigation.currentMonthLabel')"
-            @click="navigate('actual')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.nextMonth')"
-            :label="$t('home.navigation.nextMonthLabel')"
-            @click="navigate('next')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.endYear')"
-            :label="$t('home.navigation.endYearLabel')"
-            @click="navigate('endYear')"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="hidden md:flex flex-wrap items-center gap-2">
-          <DatePicker
-            v-model="dateBegin"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <DatePicker
-            v-model="dateEnd"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <Button :label="$t('home.filter')" size="small" severity="secondary" @click="fetchAll" />
-        </div>
-      </template>
-    </Toolbar>
-
-    <DataTable
-      v-model:selection="selected"
-      v-model:context-menu-selection="selected"
-      :value="filteredRows"
-      :loading="loading"
-      data-key="_id"
-      selection-mode="single"
-      :context-menu="!isMobile"
-      removable-sort
-      striped-rows
-      :paginator="filteredRows.length > pageSize"
-      :rows="pageSize"
-      class="p-datatable-sm"
-      @row-contextmenu="onRowContext"
-    >
-      <Column field="date" :header="$t('transfers.headers.date')" sortable style="width: 6rem" class="text-center">
-        <template #body="{ data }">{{ formatShortDate(data.date) }}</template>
-        <template #footer>{{ $t('common.records', { count: filteredRows.length }) }}</template>
-      </Column>
-      <Column
-        field="amount"
-        :header="$t('transfers.headers.amount')"
-        sortable
-        style="width: 7rem"
-        header-class="header-end"
+    <div v-if="!isMobile" class="fc-card overflow-hidden">
+      <DataTable
+        v-model:context-menu-selection="rowMenuTarget"
+        :value="filteredRows"
+        :loading="loading"
+        data-key="_id"
+        context-menu
+        removable-sort
+        :paginator="filteredRows.length > pageSize"
+        :rows="pageSize"
+        @row-contextmenu="onRowContext"
+        @row-dblclick="(e) => openTransfer('edit', e.data._id)"
       >
-        <template #body="{ data }">
-          <span class="block text-right">{{
-            formatCurrency(data.amount, data._currency?.currencyCode)
-          }}</span>
+        <Column field="date" :header="$t('transfers.headers.date')" sortable style="width: 7rem">
+          <template #body="{ data }">
+            <span class="tabular-nums text-muted-color">{{ formatShortDate(data.date) }}</span>
+          </template>
+          <template #footer>
+            <span class="font-medium text-muted-color">{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+          </template>
+        </Column>
+        <Column field="_accountOrigin.name" :header="$t('transfers.headers.origin')" sortable>
+          <template #body="{ data }">
+            <span class="font-medium">{{ data._accountOrigin?.name }}</span>
+          </template>
+        </Column>
+        <Column style="width: 2.5rem">
+          <template #body>
+            <i class="pi pi-arrow-right text-xs text-muted-color" aria-hidden="true" />
+          </template>
+        </Column>
+        <Column field="_accountTarget.name" :header="$t('transfers.headers.target')" sortable>
+          <template #body="{ data }">
+            <span class="font-medium">{{ data._accountTarget?.name }}</span>
+          </template>
+        </Column>
+        <Column field="amount" :header="$t('transfers.headers.amount')" sortable header-class="header-end" style="width: 10rem">
+          <template #body="{ data }">
+            <MoneyAmount :value="data.amount" :currency="data._currency?.currencyCode" class="block text-right font-semibold" />
+          </template>
+          <template #footer>
+            <MoneyAmount :value="amountTotal" class="block text-right" />
+          </template>
+        </Column>
+        <Column style="width: 6rem">
+          <template #body="{ data }">
+            <RowActions :actions="quickActions(data)" @more="(e) => openRowMenu(e, data)" />
+          </template>
+        </Column>
+        <template #empty>
+          <EmptyState :title="emptyTitle" icon="pi pi-arrow-right-arrow-left" />
         </template>
-        <template #footer>
-          <span class="block text-right">{{ formatNumber(amountTotal) }}</span>
+      </DataTable>
+    </div>
+
+    <template v-else>
+      <div class="mb-2 flex items-center justify-between px-1 text-[13px] text-muted-color">
+        <span>{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+        <span class="flex items-center gap-1.5">
+          {{ $t('ui.list.total') }}
+          <MoneyAmount :value="amountTotal" class="font-semibold text-color" />
+        </span>
+      </div>
+      <div class="fc-card divide-y divide-line-subtle overflow-hidden">
+        <template v-if="loading && rows.length === 0">
+          <div v-for="n in 4" :key="n" class="flex items-center gap-3 px-4 py-3">
+            <Skeleton shape="square" size="2.75rem" border-radius="12px" />
+            <div class="flex-1"><Skeleton width="60%" class="mb-2" /><Skeleton width="40%" /></div>
+          </div>
         </template>
-      </Column>
-      <Column field="_accountOrigin.name" :header="$t('transfers.headers.origin')" sortable />
-      <Column
-        field="_accountTarget.name"
-        :header="$t('transfers.headers.target')"
-        sortable
-        class="hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      />
-      <Column
-        class="md:hidden text-center"
-        header-class="md:hidden"
-        style="width: 3rem"
-      >
-        <template #body="{ data }">
-          <Button
-            icon="pi pi-ellipsis-v"
-            text
-            rounded
-            size="small"
-            :aria-label="$t('transfers.headers.actions')"
-            aria-haspopup="menu"
-            @click.stop="openRowMenu($event, data)"
-          />
-        </template>
-      </Column>
-      <template #empty>{{ $t('transfers.table.empty') }}</template>
-    </DataTable>
+        <ListCard
+          v-for="row in filteredRows"
+          v-else
+          :key="row._id"
+          :title="row._accountTarget?.name ?? ''"
+          :meta="`${$t('ui.list.from')} ${row._accountOrigin?.name ?? ''}`"
+          @open="openTransfer('edit', row._id)"
+          @more="(e) => openRowMenu(e, row)"
+        >
+          <template #leading><DateBadge :date="row.date" /></template>
+          <template #amount><MoneyAmount :value="row.amount" :currency="row._currency?.currencyCode" /></template>
+        </ListCard>
+        <EmptyState
+          v-if="!loading && filteredRows.length === 0"
+          :title="emptyTitle"
+          icon="pi pi-arrow-right-arrow-left"
+        />
+      </div>
+    </template>
 
     <Menu ref="rowMenu" :model="rowMenuItems" :popup="true" append-to="body" />
-    <ContextMenu v-if="!isMobile" ref="ctxMenu" :model="rowMenuItems" append-to="body" />
+    <ContextMenu ref="ctxMenu" :model="rowMenuItems" append-to="body" />
 
     <TransferFormDialog
       :visible="dialog.visible"
@@ -183,52 +123,41 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
-import Button from 'primevue/button';
-import ToolbarSearch from '../components/ToolbarSearch.vue';
-import Toolbar from 'primevue/toolbar';
-import DatePicker from 'primevue/datepicker';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import Skeleton from 'primevue/skeleton';
 import type { MenuItem } from 'primevue/menuitem';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
-import {
-  useTransfers,
-  type Transfer,
-  type TransferFormPayload,
-} from '../composables/useTransfers';
+import ToolbarSearch from '../components/ToolbarSearch.vue';
+import PageHeader from '../components/ui/PageHeader.vue';
+import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';
+import MoneyAmount from '../components/ui/MoneyAmount.vue';
+import RowActions, { type RowAction } from '../components/ui/RowActions.vue';
+import ListCard from '../components/ui/ListCard.vue';
+import DateBadge from '../components/ui/DateBadge.vue';
+import EmptyState from '../components/ui/EmptyState.vue';
+import { useTransfers, type Transfer, type TransferFormPayload } from '../composables/useTransfers';
 import { useIsMobile } from '../composables/useIsMobile';
+import { usePeriod } from '../composables/usePeriod';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
-import {
-  formatCurrency,
-  formatNumber,
-  formatShortDate,
-  getActualMonth,
-  getBeginOfYear,
-  getEndOfYear,
-  getNextMonth,
-  getPreviousMonth,
-} from '../lib/dateUtils';
+import { formatShortDate } from '../lib/dateUtils';
 import TransferFormDialog from './transfers/TransferFormDialog.vue';
 
 const toast = useToast();
 const confirm = useConfirm();
 const { t } = useI18n();
 const { isMobile } = useIsMobile();
+const { begin, end } = usePeriod();
 
-const { rows, loading, selected, balance, fetchAll: fetchTransfers, create, update, remove } =
-  useTransfers();
+const { rows, loading, balance, fetchAll: fetchTransfers, create, update, remove } = useTransfers();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
-
-const { begin: initialBegin, end: initialEnd } = getActualMonth();
-const dateBegin = ref<Date | null>(initialBegin);
-const dateEnd = ref<Date | null>(initialEnd);
 
 const dialog = reactive<{ visible: boolean; mode: 'new' | 'edit'; transferId: string | null }>({
   visible: false,
@@ -243,60 +172,33 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   const row = rowMenuTarget.value;
   if (!row) return [];
   return [
-    {
-      label: t('transfers.menu.edit'),
-      icon: 'pi pi-pencil',
-      command: () => openTransfer('edit', row._id),
-    },
+    { label: t('transfers.menu.edit'), icon: 'pi pi-pencil', command: () => openTransfer('edit', row._id) },
+    { separator: true },
     {
       label: t('transfers.menu.delete'),
       icon: 'pi pi-trash',
+      class: 'fc-menu-danger',
       command: () => confirmDeleteFor(row._id),
     },
   ];
 });
 
 const amountTotal = computed(() => filteredRows.value.reduce((acc, r) => acc + (r.amount ?? 0), 0));
-const balanceClass = computed(() => {
-  if (balance.value < 0) return 'text-red-600';
-  if (balance.value === 0) return 'text-slate-500';
-  return 'text-green-600';
-});
+const emptyTitle = computed(() => (searchTerm.value ? t('ui.list.noResults') : t('transfers.table.empty')));
 
 onMounted(fetchAll);
+watch([begin, end], fetchAll);
 
 async function fetchAll() {
-  if (!dateBegin.value || !dateEnd.value) return;
   try {
-    await fetchTransfers(dateBegin.value, dateEnd.value);
+    await fetchTransfers(begin.value, end.value);
   } catch (err) {
     onLoadError(extractStatus(err));
   }
 }
 
-function navigate(target: 'beginYear' | 'prev' | 'actual' | 'next' | 'endYear') {
-  const base = dateBegin.value ?? new Date();
-  let range;
-  switch (target) {
-    case 'beginYear':
-      range = getBeginOfYear(base);
-      break;
-    case 'prev':
-      range = getPreviousMonth(base);
-      break;
-    case 'actual':
-      range = getActualMonth();
-      break;
-    case 'next':
-      range = getNextMonth(base);
-      break;
-    case 'endYear':
-      range = getEndOfYear(base);
-      break;
-  }
-  dateBegin.value = range.begin;
-  dateEnd.value = range.end;
-  fetchAll();
+function quickActions(row: Transfer): RowAction[] {
+  return [{ icon: 'pi pi-pencil', label: t('transfers.menu.edit'), run: () => openTransfer('edit', row._id) }];
 }
 
 function openTransfer(mode: 'new' | 'edit', id: string | null) {
@@ -325,18 +227,10 @@ async function onDialogSubmit(payload: TransferFormPayload, mode: 'new' | 'edit'
   try {
     if (mode === 'edit') {
       await update(payload);
-      toast.add({
-        severity: 'success',
-        summary: t('transfers.success.edited'),
-        life: 4000,
-      });
+      toast.add({ severity: 'success', summary: t('transfers.success.edited'), life: 4000 });
     } else {
       await create(payload);
-      toast.add({
-        severity: 'success',
-        summary: t('transfers.success.added'),
-        life: 4000,
-      });
+      toast.add({ severity: 'success', summary: t('transfers.success.added'), life: 4000 });
     }
     await fetchAll();
   } catch (err) {
@@ -348,16 +242,13 @@ function confirmDeleteFor(id: string) {
   confirm.require({
     message: t('transfers.confirm.deleteMessage'),
     header: t('transfers.confirm.deleteHeader'),
+    icon: 'pi pi-trash',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: t('common.actions.delete'), severity: 'danger' },
     accept: async () => {
       try {
         await remove(id);
-        toast.add({
-          severity: 'success',
-          summary: t('transfers.success.deleted'),
-          life: 4000,
-        });
+        toast.add({ severity: 'success', summary: t('transfers.success.deleted'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
@@ -367,19 +258,11 @@ function confirmDeleteFor(id: string) {
 }
 
 function onLoadError(status: number | string) {
-  toast.add({
-    severity: 'error',
-    summary: t('common.errors.loadingFailed', { status }),
-    life: 6000,
-  });
+  toast.add({ severity: 'error', summary: t('common.errors.loadingFailed', { status }), life: 6000 });
 }
 
 function onSaveError(status: number | string) {
-  toast.add({
-    severity: 'error',
-    summary: t('common.errors.savingFailed', { status }),
-    life: 6000,
-  });
+  toast.add({ severity: 'error', summary: t('common.errors.savingFailed', { status }), life: 6000 });
 }
 
 function extractStatus(err: unknown): number | string {

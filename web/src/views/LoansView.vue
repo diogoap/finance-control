@@ -1,183 +1,137 @@
 <template>
-  <div class="container mx-auto px-4 py-6">
-    <div class="flex items-center justify-between mb-4 gap-4">
-      <h1 class="text-xl font-semibold">{{ $t('loans.title') }}</h1>
-      <div class="flex items-baseline gap-2">
-        <span class="text-sm text-slate-500">{{ $t('loans.balanceLabel') }}</span>
-        <span :class="['font-semibold', balanceClass]">{{ formatNumber(balance) }}</span>
+  <div>
+    <PageHeader :title="$t('loans.title')" :primary-label="$t('ui.new.loan')" @primary="openLoan('new', null)">
+      <template #summary>
+        <span>{{ $t('ui.list.balance') }} · {{ currentMonthLabel }}</span>
+        <MoneyAmount :value="balance" tone="auto" class="font-semibold" />
+      </template>
+    </PageHeader>
+
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <label class="flex h-10 cursor-pointer items-center gap-2.5 text-sm font-medium">
+        <ToggleSwitch v-model="listPaid" input-id="loansShowSettled" />
+        {{ $t('ui.list.showSettled') }}
+      </label>
+      <div class="w-full sm:w-64 lg:w-72">
+        <ToolbarSearch v-model="searchTerm" :placeholder="$t('loans.searchPlaceholder')" />
       </div>
     </div>
 
-    <Toolbar class="mb-4">
-      <template #start>
-        <div class="flex gap-2 flex-wrap">
-          <Button
-            icon="pi pi-plus"
-            severity="primary"
-            size="small"
-            :aria-label="$t('loans.tooltips.add')"
-            v-tooltip.bottom="$t('loans.tooltips.add')"
-            @click="openLoan('new', null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-pencil"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('loans.tooltips.edit')"
-            v-tooltip.bottom="$t('loans.tooltips.edit')"
-            @click="openLoan('edit', selected?._id ?? null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-trash"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('loans.tooltips.delete')"
-            v-tooltip.bottom="$t('loans.tooltips.delete')"
-            @click="selected && confirmDeleteFor(selected._id)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-clone"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('loans.tooltips.clone')"
-            v-tooltip.bottom="$t('loans.tooltips.clone')"
-            @click="openLoan('clone', selected?._id ?? null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-dollar"
-            severity="primary"
-            size="small"
-            :disabled="!selected || selected.status !== 'Em aberto'"
-            :aria-label="$t('loans.tooltips.settle')"
-            v-tooltip.bottom="$t('loans.tooltips.settle')"
-            @click="selected && confirmPayFor(selected._id)"
-          />
-          <ToolbarSearch
-            v-model="searchTerm"
-            :placeholder="$t('loans.searchPlaceholder')"
-          />
-        </div>
-      </template>
+    <div v-if="!isMobile" class="fc-card overflow-hidden">
+      <DataTable
+        v-model:context-menu-selection="rowMenuTarget"
+        :value="filteredRows"
+        :loading="loading"
+        data-key="_id"
+        context-menu
+        removable-sort
+        :paginator="filteredRows.length > pageSize"
+        :rows="pageSize"
+        @row-contextmenu="onRowContext"
+        @row-dblclick="(e) => openLoan('edit', e.data._id)"
+      >
+        <Column field="description" :header="$t('loans.headers.description')" sortable>
+          <template #body="{ data }">
+            <span class="font-medium">{{ data.description }}</span>
+          </template>
+          <template #footer>
+            <span class="font-medium text-muted-color">{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+          </template>
+        </Column>
+        <Column field="type" :header="$t('loans.headers.type')" sortable style="width: 9rem">
+          <template #body="{ data }">
+            <span class="flex items-center gap-1.5 text-muted-color">
+              <i :class="[typeIcon(data), 'text-xs']" aria-hidden="true" />
+              {{ $t('enums.loanType.' + data.type) }}
+            </span>
+          </template>
+        </Column>
+        <Column
+          field="transactionDate"
+          :header="$t('loans.headers.date')"
+          sortable
+          style="width: 7rem"
+          class="hidden xl:table-cell"
+          header-class="hidden xl:table-cell"
+          footer-class="hidden xl:table-cell"
+        >
+          <template #body="{ data }">
+            <span class="tabular-nums text-muted-color">{{ formatShortDate(data.transactionDate) }}</span>
+          </template>
+        </Column>
+        <Column field="dueDate" :header="$t('loans.headers.dueDate')" sortable style="width: 7rem">
+          <template #body="{ data }">
+            <span class="tabular-nums text-muted-color">{{ formatShortDate(data.dueDate) }}</span>
+          </template>
+        </Column>
+        <Column
+          field="_account.name"
+          :header="$t('loans.headers.account')"
+          sortable
+          class="hidden text-muted-color lg:table-cell"
+          header-class="hidden lg:table-cell"
+          footer-class="hidden lg:table-cell"
+        >
+          <template #body="{ data }">{{ data._account?.name }}</template>
+        </Column>
+        <Column field="status" :header="$t('common.fields.status')" sortable style="width: 8rem">
+          <template #body="{ data }">
+            <StatusTag v-bind="loanStatus(t, data)" />
+          </template>
+        </Column>
+        <Column field="amount" :header="$t('loans.headers.amount')" sortable header-class="header-end" style="width: 9rem">
+          <template #body="{ data }">
+            <MoneyAmount :value="data.amount" :currency="data._currency?.currencyCode" class="block text-right font-semibold" />
+          </template>
+          <template #footer>
+            <MoneyAmount :value="amountTotal" class="block text-right" />
+          </template>
+        </Column>
+        <Column style="width: 7.5rem">
+          <template #body="{ data }">
+            <RowActions :actions="quickActions(data)" @more="(e) => openRowMenu(e, data)" />
+          </template>
+        </Column>
+        <template #empty>
+          <EmptyState :title="emptyTitle" icon="pi pi-money-bill" />
+        </template>
+      </DataTable>
+    </div>
 
-      <template #end>
-        <label class="flex items-center gap-2 text-sm">
-          <Checkbox v-model="listPaid" binary @change="fetchAll" />
-          {{ $t('loans.options.listSettled') }}
-        </label>
-      </template>
-    </Toolbar>
-
-    <DataTable
-      v-model:selection="selected"
-      v-model:context-menu-selection="selected"
-      :value="filteredRows"
-      :loading="loading"
-      data-key="_id"
-      selection-mode="single"
-      :context-menu="!isMobile"
-      removable-sort
-      striped-rows
-      :paginator="filteredRows.length > pageSize"
-      :rows="pageSize"
-      class="p-datatable-sm"
-      @row-contextmenu="onRowContext"
-    >
-      <Column field="description" :header="$t('loans.headers.description')" sortable>
-        <template #footer>{{ $t('common.records', { count: filteredRows.length }) }}</template>
-      </Column>
-      <Column
-        field="transactionDate"
-        :header="$t('loans.headers.date')"
-        sortable
-        style="width: 5rem"
-        class="text-center"
-      >
-        <template #body="{ data }">{{ formatShortDate(data.transactionDate) }}</template>
-      </Column>
-      <Column
-        field="dueDate"
-        :header="$t('loans.headers.dueDate')"
-        sortable
-        style="width: 6rem"
-        class="text-center hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      >
-        <template #body="{ data }">{{ formatShortDate(data.dueDate) }}</template>
-      </Column>
-      <Column
-        field="amount"
-        :header="$t('loans.headers.amount')"
-        sortable
-        style="width: 7rem"
-        header-class="header-end"
-      >
-        <template #body="{ data }">
-          <span class="block text-right">{{
-            formatCurrency(data.amount, data._currency?.currencyCode)
-          }}</span>
+    <template v-else>
+      <div class="mb-2 flex items-center justify-between px-1 text-[13px] text-muted-color">
+        <span>{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+        <span class="flex items-center gap-1.5">
+          {{ $t('ui.list.total') }}
+          <MoneyAmount :value="amountTotal" class="font-semibold text-color" />
+        </span>
+      </div>
+      <div class="fc-card divide-y divide-line-subtle overflow-hidden">
+        <template v-if="loading && rows.length === 0">
+          <div v-for="n in 3" :key="n" class="flex items-center gap-3 px-4 py-3">
+            <Skeleton shape="square" size="2.75rem" border-radius="12px" />
+            <div class="flex-1"><Skeleton width="60%" class="mb-2" /><Skeleton width="40%" /></div>
+          </div>
         </template>
-        <template #footer>
-          <span class="block text-right">{{ formatNumber(amountTotal) }}</span>
-        </template>
-      </Column>
-      <Column
-        field="_account.name"
-        :header="$t('loans.headers.account')"
-        sortable
-        class="hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      />
-      <Column
-        field="type"
-        :header="$t('loans.headers.type')"
-        sortable
-        style="width: 8rem"
-        class="text-center hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      >
-        <template #body="{ data }">{{ $t('enums.loanType.' + data.type) }}</template>
-      </Column>
-      <Column field="status" sortable style="width: 3rem" class="text-center">
-        <template #header>
-          <i
-            class="pi pi-money-bill text-lg"
-            :aria-label="$t('loans.headers.settled')"
-            v-tooltip.bottom="$t('loans.headers.settled')"
-          />
-        </template>
-        <template #body="{ data }">
-          <i v-if="data.status === 'Quitado'" class="pi pi-check text-green-600" />
-        </template>
-      </Column>
-      <Column
-        class="md:hidden text-center"
-        header-class="md:hidden"
-        style="width: 3rem"
-      >
-        <template #body="{ data }">
-          <Button
-            icon="pi pi-ellipsis-v"
-            text
-            rounded
-            size="small"
-            :aria-label="$t('loans.headers.actions')"
-            aria-haspopup="menu"
-            @click.stop="openRowMenu($event, data)"
-          />
-        </template>
-      </Column>
-      <template #empty>{{ $t('loans.table.empty') }}</template>
-    </DataTable>
+        <ListCard
+          v-for="row in filteredRows"
+          v-else
+          :key="row._id"
+          :title="row.description"
+          :meta="metaOf(row)"
+          @open="openLoan('edit', row._id)"
+          @more="(e) => openRowMenu(e, row)"
+        >
+          <template #leading><DateBadge :date="row.dueDate" /></template>
+          <template #amount><MoneyAmount :value="row.amount" :currency="row._currency?.currencyCode" /></template>
+          <template #status><StatusTag v-bind="loanStatus(t, row)" /></template>
+        </ListCard>
+        <EmptyState v-if="!loading && filteredRows.length === 0" :title="emptyTitle" icon="pi pi-money-bill" />
+      </div>
+    </template>
 
     <Menu ref="rowMenu" :model="rowMenuItems" :popup="true" append-to="body" />
-    <ContextMenu v-if="!isMobile" ref="ctxMenu" :model="rowMenuItems" append-to="body" />
+    <ContextMenu ref="ctxMenu" :model="rowMenuItems" append-to="body" />
 
     <LoanFormDialog
       :visible="dialog.visible"
@@ -191,24 +145,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
-import Button from 'primevue/button';
-import ToolbarSearch from '../components/ToolbarSearch.vue';
-import Toolbar from 'primevue/toolbar';
-import Checkbox from 'primevue/checkbox';
+import ToggleSwitch from 'primevue/toggleswitch';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import Skeleton from 'primevue/skeleton';
 import type { MenuItem } from 'primevue/menuitem';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
+import ToolbarSearch from '../components/ToolbarSearch.vue';
+import PageHeader from '../components/ui/PageHeader.vue';
+import MoneyAmount from '../components/ui/MoneyAmount.vue';
+import StatusTag from '../components/ui/StatusTag.vue';
+import RowActions, { type RowAction } from '../components/ui/RowActions.vue';
+import ListCard from '../components/ui/ListCard.vue';
+import DateBadge from '../components/ui/DateBadge.vue';
+import EmptyState from '../components/ui/EmptyState.vue';
 import { useLoans, type Loan, type LoanFormPayload } from '../composables/useLoans';
 import { useIsMobile } from '../composables/useIsMobile';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
-import { formatCurrency, formatNumber, formatShortDate } from '../lib/dateUtils';
+import { formatShortDate } from '../lib/dateUtils';
+import { formatLocale } from '../lib/userLocale';
+import { loanStatus } from '../lib/statusTags';
 import LoanFormDialog from './loans/LoanFormDialog.vue';
 
 const toast = useToast();
@@ -216,15 +178,11 @@ const confirm = useConfirm();
 const { t } = useI18n();
 const { isMobile } = useIsMobile();
 
-const { rows, loading, selected, listPaid, balance, fetchAll, create, update, remove, pay } = useLoans();
+const { rows, loading, listPaid, balance, fetchAll, create, update, remove, pay } = useLoans();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
-const dialog = reactive<{
-  visible: boolean;
-  mode: 'new' | 'edit' | 'clone';
-  loanId: string | null;
-}>({
+const dialog = reactive<{ visible: boolean; mode: 'new' | 'edit' | 'clone'; loanId: string | null }>({
   visible: false,
   mode: 'new',
   loanId: null,
@@ -237,40 +195,58 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   const row = rowMenuTarget.value;
   if (!row) return [];
   return [
+    { label: t('loans.menu.edit'), icon: 'pi pi-pencil', command: () => openLoan('edit', row._id) },
     {
-      label: t('loans.menu.edit'),
-      icon: 'pi pi-pencil',
-      command: () => openLoan('edit', row._id),
+      label: t('loans.menu.settle'),
+      icon: 'pi pi-check-circle',
+      visible: row.status === 'Em aberto',
+      command: () => confirmSettleFor(row._id),
     },
+    { label: t('loans.menu.clone'), icon: 'pi pi-clone', command: () => openLoan('clone', row._id) },
+    { separator: true },
     {
       label: t('loans.menu.delete'),
       icon: 'pi pi-trash',
+      class: 'fc-menu-danger',
       command: () => confirmDeleteFor(row._id),
-    },
-    {
-      label: t('loans.menu.clone'),
-      icon: 'pi pi-clone',
-      command: () => openLoan('clone', row._id),
-    },
-    {
-      label: t('loans.menu.settle'),
-      icon: 'pi pi-dollar',
-      visible: row.status === 'Em aberto',
-      command: () => confirmPayFor(row._id),
     },
   ];
 });
 
 const amountTotal = computed(() => filteredRows.value.reduce((acc, r) => acc + (r.amount ?? 0), 0));
-const balanceClass = computed(() => {
-  if (balance.value < 0) return 'text-red-600';
-  if (balance.value === 0) return 'text-slate-500';
-  return 'text-green-600';
-});
+const emptyTitle = computed(() => (searchTerm.value ? t('ui.list.noResults') : t('loans.table.empty')));
 
-onMounted(() => {
+// The balance in the header always covers the current month (see buildCurrentMonthFilter in useLoans).
+const currentMonthLabel = computed(() =>
+  new Intl.DateTimeFormat(formatLocale.value, { month: 'long', year: 'numeric' }).format(new Date()),
+);
+
+onMounted(load);
+watch(listPaid, load);
+
+function load() {
   fetchAll().catch((err) => onLoadError(extractStatus(err)));
-});
+}
+
+function typeIcon(row: Loan): string {
+  return row.type === 'Tomado' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right';
+}
+
+function metaOf(row: Loan): string {
+  return [t('enums.loanType.' + row.type), row._account?.name].filter(Boolean).join(' · ');
+}
+
+function quickActions(row: Loan): RowAction[] {
+  return [
+    {
+      icon: 'pi pi-check-circle',
+      label: t('loans.menu.settle'),
+      visible: row.status === 'Em aberto',
+      run: () => confirmSettleFor(row._id),
+    },
+    { icon: 'pi pi-pencil', label: t('loans.menu.edit'), run: () => openLoan('edit', row._id) },
+  ];
+}
 
 function openLoan(mode: 'new' | 'edit' | 'clone', id: string | null) {
   if ((mode === 'edit' || mode === 'clone') && !id) return;
@@ -313,16 +289,13 @@ function confirmDeleteFor(id: string) {
   confirm.require({
     message: t('loans.confirm.deleteMessage'),
     header: t('loans.confirm.deleteHeader'),
+    icon: 'pi pi-trash',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: t('common.actions.delete'), severity: 'danger' },
     accept: async () => {
       try {
         await remove(id);
-        toast.add({
-          severity: 'success',
-          summary: t('loans.success.deleted'),
-          life: 4000,
-        });
+        toast.add({ severity: 'success', summary: t('loans.success.deleted'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
@@ -331,20 +304,17 @@ function confirmDeleteFor(id: string) {
   });
 }
 
-function confirmPayFor(id: string) {
+function confirmSettleFor(id: string) {
   confirm.require({
     message: t('loans.confirm.settleMessage'),
     header: t('loans.confirm.settleHeader'),
+    icon: 'pi pi-check-circle',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: t('common.actions.settle') },
     accept: async () => {
       try {
         await pay(id);
-        toast.add({
-          severity: 'success',
-          summary: t('loans.success.settled'),
-          life: 4000,
-        });
+        toast.add({ severity: 'success', summary: t('loans.success.settled'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
