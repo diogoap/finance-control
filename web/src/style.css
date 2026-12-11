@@ -36,6 +36,11 @@
   --fc-action-size: 2rem;
 }
 
+/* Desktop sidebar collapsed by the user (see useSidebar.ts) */
+:root[data-sidebar='collapsed'] {
+  --fc-sidebar-width: var(--fc-rail-width);
+}
+
 :root[data-density='comfortable'] {
   --fc-cell-py: 0.875rem;
   --fc-cell-px: 1rem;

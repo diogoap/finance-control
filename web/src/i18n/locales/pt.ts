@@ -450,6 +450,8 @@ export default {
       more: 'Mais',
       transfersShort: 'Transf.',
       manage: 'Cadastros',
+      collapse: 'Recolher menu',
+      expand: 'Expandir menu',
       account: 'Conta',
     },
     period: {

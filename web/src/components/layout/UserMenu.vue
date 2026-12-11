@@ -1,17 +1,20 @@
 <template>
   <button
     type="button"
-    class="flex w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent p-2 text-left text-color transition-colors hover:bg-emphasis max-lg:justify-center"
+    :class="[
+      'flex w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent p-2 text-left text-color transition-colors hover:bg-emphasis',
+      { 'justify-center': compact },
+    ]"
     aria-haspopup="menu"
     :aria-label="$t('ui.nav.account')"
     @click="toggle"
   >
     <UserAvatar :name="session.name || session.email" :photo="session.photo" />
-    <span class="hidden min-w-0 flex-1 lg:block">
+    <span v-if="!compact" class="block min-w-0 flex-1">
       <span class="block truncate text-sm font-semibold">{{ session.name }}</span>
       <span class="block truncate text-xs text-muted-color">{{ session.email }}</span>
     </span>
-    <i class="pi pi-ellipsis-v hidden text-xs text-muted-color lg:inline" aria-hidden="true" />
+    <i v-if="!compact" class="pi pi-ellipsis-v text-xs text-muted-color" aria-hidden="true" />
   </button>
   <Menu ref="menu" :model="items" popup />
 </template>
@@ -24,6 +27,9 @@ import type { MenuItem } from 'primevue/menuitem';
 import { getSession } from '../../lib/session';
 import { useAppChrome } from '../../composables/useAppChrome';
 import UserAvatar from './UserAvatar.vue';
+
+// compact: avatar only (sidebar collapsed to the icon rail)
+defineProps<{ compact?: boolean }>();
 
 const { t } = useI18n();
 const { openSettings, signOut } = useAppChrome();

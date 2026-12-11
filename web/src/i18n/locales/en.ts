@@ -450,6 +450,8 @@ export default {
       more: 'More',
       transfersShort: 'Transfers',
       manage: 'Manage',
+      collapse: 'Collapse menu',
+      expand: 'Expand menu',
       account: 'Account',
     },
     period: {
