@@ -122,7 +122,7 @@ module.exports = {
 
         if (val.errors.length == 0) {
             updateAccount(account);
-            var accountsPromisse = Accounts.findByIdAndUpdate(id, account, { new: true });
+            var accountsPromisse = Accounts.findByIdAndUpdate(id, account, { returnDocument: 'after' });
 
             accountsPromisse.then(function (accountEdited) {
                 if (accountEdited == null) {

@@ -159,7 +159,7 @@ module.exports = {
 
         if (val.errors.length == 0) {
             updateLoan(loan);
-            var loansPromisse = Loans.findByIdAndUpdate(id, loan, { new: true });
+            var loansPromisse = Loans.findByIdAndUpdate(id, loan, { returnDocument: 'after' });
 
             loansPromisse.then(function (loanEdited) {
                 if (loanEdited == null) {

@@ -161,7 +161,7 @@ module.exports = {
 
         if (val.errors.length == 0) {
             updateTransfer(transfer);
-            var transfersPromisse = Transfers.findByIdAndUpdate(id, transfer, { new: true });
+            var transfersPromisse = Transfers.findByIdAndUpdate(id, transfer, { returnDocument: 'after' });
 
             transfersPromisse.then(function (transferEdited) {
                 if (transferEdited == null) {
