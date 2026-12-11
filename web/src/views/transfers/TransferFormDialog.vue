@@ -113,7 +113,7 @@ import { useI18n } from 'vue-i18n';
 import type { Transfer, TransferFormPayload } from '../../composables/useTransfers';
 import { useTransfers } from '../../composables/useTransfers';
 import { useReferenceData, type Account, type Currency } from '../../composables/useReferenceData';
-import { getDateDst } from '../../lib/dateUtils';
+import { fromApiDate, toApiDate } from '../../lib/dateUtils';
 import { intlLocale } from '../../i18n';
 
 type Mode = 'new' | 'edit';
@@ -221,7 +221,7 @@ watch(
         const transfer = await getById(id);
         loaded.value = transfer;
         form._id = transfer._id;
-        form.date = new Date(transfer.date);
+        form.date = fromApiDate(transfer.date);
         form.amount = transfer.amount;
         form.currency_id = transfer.currency_id;
         form.accountOrigin_id = transfer.accountOrigin_id;
@@ -243,7 +243,7 @@ function handleSubmit() {
     return;
   }
   const overrides = {
-    date: getDateDst(form.date as Date).toISOString(),
+    date: toApiDate(form.date as Date),
     amount: form.amount as number,
     currency_id: form.currency_id,
     accountOrigin_id: form.accountOrigin_id,

@@ -204,7 +204,7 @@ import {
   type CategoryRef,
   type Currency,
 } from '../../composables/useReferenceData';
-import { getDateDst } from '../../lib/dateUtils';
+import { toApiDate } from '../../lib/dateUtils';
 import { intlLocale } from '../../i18n';
 
 type DueDateType = 'PrimeiroDia' | 'UltimoDia' | 'DiaEspecifico';
@@ -332,7 +332,7 @@ async function handleSubmit() {
   try {
     const payload: Record<string, unknown> = {
       type: 'Receita',
-      initialDate: getDateDst(form.initialDate as Date).toISOString(),
+      initialDate: toApiDate(form.initialDate as Date),
       installments: form.installments,
       dueDateType: form.dueDateType,
       currency_id: form.currency_id,

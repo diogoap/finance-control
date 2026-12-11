@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import api from '../lib/api';
-import { getActualMonth } from '../lib/dateUtils';
+import { buildDateRangeQuery, getActualMonth } from '../lib/dateUtils';
 import type { Account, Currency } from './useReferenceData';
 
 export type LoanType = 'Tomado' | 'Concedido';
@@ -36,9 +36,7 @@ interface BalanceResponse {
 
 function buildCurrentMonthFilter(): string {
   const { begin, end } = getActualMonth();
-  const startDate = new Date(begin.getFullYear(), begin.getMonth(), begin.getDate());
-  const endDate = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
-  return `dateBegin=${startDate.toString()}&dateEnd=${endDate.toString()}`;
+  return buildDateRangeQuery(begin, end);
 }
 
 export function useLoans() {

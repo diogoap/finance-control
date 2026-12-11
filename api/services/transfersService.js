@@ -4,6 +4,7 @@ var Transfers = require('../models/transfersModel');
 var Accounts = require('../models/accountsModel');
 var Currencies = require('../models/currenciesModel');
 var Validator = require('jsonschema').Validator;
+var calendarDate = require('./calendarDate');
 
 var transferSchema = {
     "description": "Transfer model validation",
@@ -28,6 +29,7 @@ function validateTransfer(transfer, errors) {
 }
 
 function updateTransfer(transfer) {
+    transfer.date = calendarDate.toUtcMidnight(transfer.date);
     transfer._accountOrigin = null;
     transfer._accountTarget = null;
     transfer._currency = null;

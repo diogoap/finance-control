@@ -4,6 +4,7 @@ var Loans = require('../models/loansModel');
 var Accounts = require('../models/accountsModel');
 var Currencies = require('../models/currenciesModel');
 var Validator = require('jsonschema').Validator;
+var calendarDate = require('./calendarDate');
 
 var loanSchema = {
     "description": "Loan model validation",
@@ -32,6 +33,8 @@ function validateLoan(loan, errors) {
 }
 
 function updateLoan(loan) {
+    loan.transactionDate = calendarDate.toUtcMidnight(loan.transactionDate);
+    loan.dueDate = calendarDate.toUtcMidnight(loan.dueDate);
     loan._account = null;
     loan._currency = null;
 }

@@ -1,24 +1,30 @@
 import { intlLocale } from '../i18n';
 
-function getDstTimezoneOffset(date: Date): number {
-  const jan = new Date(date.getFullYear(), 0, 1);
-  const jul = new Date(date.getFullYear(), 6, 1);
-  const maxOffSet = Math.max(jan.getTimezoneOffset(), jul.getTimezoneOffset());
-  const timezoneOffSet = date.getTimezoneOffset();
-  if (timezoneOffSet > 0) {
-    return maxOffSet - timezoneOffSet;
-  }
-  return Math.abs(timezoneOffSet);
+// Calendar-day fields (expense/income `dueDate`, transfer `date`, loan
+// `transactionDate`/`dueDate`) have no time zone: "1 December" is the same day
+// wherever the user is. The API stores them as midnight UTC, so always convert
+// through these helpers instead of reading them in the browser's time zone.
+// Otherwise a record saved in one time zone shows up on a different day, or in
+// a different month, in another one.
+
+/** Date-picker value (any time on the chosen local day) → API value `YYYY-MM-DDT00:00:00.000Z`. */
+export function toApiDate(day: Date): string {
+  return new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())).toISOString();
 }
 
-export function getDateDst(date: Date): Date {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    0,
-    getDstTimezoneOffset(date),
-  );
+/** API value → local Date at midnight of the same calendar day (for date pickers and comparisons). */
+export function fromApiDate(value: string | Date): Date {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+/**
+ * Query string for the days `begin`..`end` (both included): from midnight UTC on
+ * `begin` up to, but not including, midnight UTC on the day after `end`.
+ */
+export function buildDateRangeQuery(begin: Date, end: Date): string {
+  const dayAfterEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1);
+  return `dateBegin=${toApiDate(begin)}&dateEnd=${toApiDate(dayAfterEnd)}`;
 }
 
 export interface DateRange {
@@ -65,9 +71,9 @@ export function getEndOfYear(actualDate: Date | null | undefined): DateRange {
 
 export function isLatePayment(isOpen: boolean, dueDate: string | Date): boolean {
   if (!isOpen) return false;
-  const today = getDateDst(new Date()).toISOString();
-  const due = typeof dueDate === 'string' ? dueDate : dueDate.toISOString();
-  return due < today;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return fromApiDate(dueDate).getTime() < today.getTime();
 }
 
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
@@ -85,9 +91,10 @@ function getDateFormatter(): Intl.DateTimeFormat {
   return f;
 }
 
+/** Formats an API calendar-day value (see `fromApiDate`) using the user's format locale. */
 export function formatShortDate(value: string | Date | null | undefined): string {
   if (!value) return '';
-  const d = typeof value === 'string' ? new Date(value) : value;
+  const d = fromApiDate(value);
   if (isNaN(d.getTime())) return '';
   return getDateFormatter().format(d);
 }

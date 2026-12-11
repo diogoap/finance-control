@@ -170,7 +170,7 @@ import type {
 } from '../../composables/useLoans';
 import { useLoans } from '../../composables/useLoans';
 import { useReferenceData, type Account, type Currency } from '../../composables/useReferenceData';
-import { getDateDst } from '../../lib/dateUtils';
+import { fromApiDate, toApiDate } from '../../lib/dateUtils';
 import { intlLocale } from '../../i18n';
 
 type Mode = 'new' | 'edit' | 'clone';
@@ -312,8 +312,8 @@ watch(
         loaded.value = loan;
         form._id = mode === 'clone' ? undefined : loan._id;
         form.description = loan.description;
-        form.transactionDate = new Date(loan.transactionDate);
-        form.dueDate = new Date(loan.dueDate);
+        form.transactionDate = fromApiDate(loan.transactionDate);
+        form.dueDate = fromApiDate(loan.dueDate);
         form.amount = loan.amount;
         form.currency_id = loan.currency_id;
         form.account_id = loan.account_id;
@@ -338,8 +338,8 @@ function handleSubmit() {
   }
   const overrides = {
     description: form.description.trim(),
-    transactionDate: getDateDst(form.transactionDate as Date).toISOString(),
-    dueDate: getDateDst(form.dueDate as Date).toISOString(),
+    transactionDate: toApiDate(form.transactionDate as Date),
+    dueDate: toApiDate(form.dueDate as Date),
     amount: form.amount as number,
     currency_id: form.currency_id,
     account_id: form.account_id,

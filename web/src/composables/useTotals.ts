@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import api from '../lib/api';
+import { buildDateRangeQuery } from '../lib/dateUtils';
 
 export interface AccountTotal {
   _id: string;
@@ -58,24 +59,10 @@ export function useTotals() {
   const totals = ref<TotalsResponse | null>(null);
   const loading = ref(false);
 
-  function buildDateFilter(begin: Date, end: Date): string {
-    const startDate = new Date(begin.getFullYear(), begin.getMonth(), begin.getDate());
-    const endDate = new Date(
-      end.getFullYear(),
-      end.getMonth(),
-      end.getDate(),
-      23,
-      59,
-      59,
-      999,
-    );
-    return `dateBegin=${startDate.toString()}&dateEnd=${endDate.toString()}`;
-  }
-
   async function fetchAll(begin: Date, end: Date) {
     loading.value = true;
     try {
-      const filter = buildDateFilter(begin, end);
+      const filter = buildDateRangeQuery(begin, end);
       const { data } = await api.get<TotalsResponse>(`/totals?${filter}`);
       totals.value = data;
     } finally {

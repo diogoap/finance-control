@@ -356,7 +356,7 @@ import {
   type Currency,
 } from '../../composables/useReferenceData';
 import { useIsMobile } from '../../composables/useIsMobile';
-import { formatCurrency, formatNumber, getDateDst } from '../../lib/dateUtils';
+import { formatCurrency, formatNumber, fromApiDate, toApiDate } from '../../lib/dateUtils';
 import { intlLocale } from '../../i18n';
 import ExpenseDetailFormDialog from './ExpenseDetailFormDialog.vue';
 
@@ -540,7 +540,7 @@ watch(
         loaded.value = expense;
         form._id = mode === 'clone' ? undefined : expense._id;
         form.description = expense.description ?? '';
-        const due = new Date(expense.dueDate);
+        const due = fromApiDate(expense.dueDate);
         if (mode === 'clone') {
           form._id = undefined;
           due.setMonth(due.getMonth() + 1);
@@ -683,7 +683,7 @@ function handleSubmit() {
   }
   recomputeTotals();
   const due = form.dueDate as Date;
-  const dueIso = getDateDst(due).toISOString();
+  const dueIso = toApiDate(due);
 
   const detailPayload = form.detail.map((d) => ({
     _id: d._id,
