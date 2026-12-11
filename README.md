@@ -1,4 +1,8 @@
+<img src="web/public/pwa-icon-192x192.png" alt="" width="64" align="left">
+
 # Finance Control
+
+<br clear="left">
 
 A personal finance web app for tracking expenses, incomes, transfers and loans across several bank accounts and currencies. It shows, month by month, what is planned and what has actually been paid, so you always know the balance you will end the period with. Sign-in is with Google, and each user only sees their own data.
 
