@@ -25,6 +25,34 @@
   --fc-sidebar-width: 15.5rem;
   --fc-rail-width: 4.5rem;
   --fc-bottom-nav-height: 4rem;
+
+  /* Row density (Settings → Tables). "standard" is the default. */
+  --fc-cell-py: 0.625rem;
+  --fc-cell-px: 0.875rem;
+  --fc-cell-font: 0.875rem;
+  --fc-head-py: 0.75rem;
+  --fc-card-py: 0.75rem;
+  --fc-leading-size: 2.75rem;
+  --fc-action-size: 2rem;
+}
+
+:root[data-density='comfortable'] {
+  --fc-cell-py: 0.875rem;
+  --fc-cell-px: 1rem;
+  --fc-cell-font: 0.9375rem;
+  --fc-head-py: 0.875rem;
+  --fc-card-py: 1rem;
+  --fc-leading-size: 3rem;
+}
+
+:root[data-density='compact'] {
+  --fc-cell-py: 0.3125rem;
+  --fc-cell-px: 0.75rem;
+  --fc-cell-font: 0.8125rem;
+  --fc-head-py: 0.5rem;
+  --fc-card-py: 0.5rem;
+  --fc-leading-size: 2.25rem;
+  --fc-action-size: 1.625rem;
 }
 
 .dark {
@@ -93,7 +121,7 @@ body {
  * DataTable
  * ------------------------------------------------------------------------- */
 .p-datatable {
-  font-size: 0.875rem;
+  font-size: var(--fc-cell-font);
 }
 
 .p-datatable .p-datatable-thead > tr > th {
@@ -103,7 +131,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 0.75rem 0.875rem;
+  padding: var(--fc-head-py) var(--fc-cell-px);
   border-color: var(--fc-border);
   white-space: nowrap;
 }
@@ -123,8 +151,19 @@ body {
 }
 
 .p-datatable .p-datatable-tbody > tr > td {
-  padding: 0.625rem 0.875rem;
+  padding: var(--fc-cell-py) var(--fc-cell-px);
   border-color: var(--fc-border-subtle);
+}
+
+/* The row-actions cell adds no height of its own, so density alone sets row height */
+.p-datatable .p-datatable-tbody > tr > td:has(> .fc-row-actions) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.fc-row-actions .p-button {
+  width: var(--fc-action-size);
+  height: var(--fc-action-size);
 }
 
 .p-datatable .p-datatable-tbody > tr:last-child > td {
@@ -141,7 +180,7 @@ body {
 
 .p-datatable .p-datatable-tfoot > tr > td {
   background: transparent;
-  padding: 0.75rem 0.875rem;
+  padding: var(--fc-head-py) var(--fc-cell-px);
   border-color: var(--fc-border);
   border-top-width: 1px;
   font-weight: 600;
@@ -321,4 +360,25 @@ body {
 .fc-segmented.p-selectbutton .p-togglebutton {
   flex: 1 1 0;
   justify-content: center;
+}
+
+/* Leading badge in phone list cards (date, category type, account) follows row density */
+.fc-leading {
+  width: var(--fc-leading-size);
+  height: var(--fc-leading-size);
+}
+
+:root[data-density='compact'] .fc-status {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+:root[data-density='compact'] .fc-card-title {
+  font-size: 0.875rem;
+}
+:root[data-density='compact'] .fc-card-meta {
+  font-size: 0.75rem;
+}
+:root[data-density='compact'] .fc-card-second {
+  margin-top: 0.125rem;
 }

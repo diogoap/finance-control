@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-surface-100 leading-none dark:bg-surface-800"
+    class="fc-leading flex shrink-0 flex-col items-center justify-center rounded-xl bg-surface-100 leading-none dark:bg-surface-800"
     aria-hidden="true"
   >
     <span class="text-[10px] font-semibold uppercase tracking-wide text-muted-color">{{ month }}</span>

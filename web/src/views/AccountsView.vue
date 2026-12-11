@@ -105,7 +105,7 @@
         >
           <template #leading>
             <span
-              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
+              class="fc-leading flex shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
               aria-hidden="true"
             >
               <i class="pi pi-building-columns text-sm" />

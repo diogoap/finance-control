@@ -13,6 +13,7 @@ import { uiLocale } from './lib/userLocale';
 import { buildPrimevueConfig } from './primevue';
 import '@fontsource-variable/inter';
 import './composables/useTheme';
+import './composables/useDensity';
 import './style.css';
 
 const app = createApp(App);

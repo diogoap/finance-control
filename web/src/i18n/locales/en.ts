@@ -481,6 +481,7 @@ export default {
       theme: 'Theme',
       locale: 'Language & format',
       pagination: 'Pagination',
+      tables: 'Tables',
     },
     theme: {
       appearance: 'Appearance',
@@ -523,6 +524,15 @@ export default {
     pagination: {
       pageSize: 'Rows per page',
       pageSizeHint: 'Number of rows shown per page in list screens.',
+    },
+    density: {
+      label: 'Row density',
+      hint: 'Compact fits more rows on screen; comfortable gives each row more room.',
+      options: {
+        comfortable: 'Comfortable',
+        standard: 'Standard',
+        compact: 'Compact',
+      },
     },
   },
 

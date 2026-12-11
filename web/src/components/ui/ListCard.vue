@@ -2,18 +2,18 @@
   <div
     role="button"
     tabindex="0"
-    class="flex cursor-pointer items-center gap-3 py-3 pl-4 pr-1.5 transition-colors active:bg-emphasis"
+    class="flex cursor-pointer items-center gap-3 py-[var(--fc-card-py)] pl-4 pr-1.5 transition-colors active:bg-emphasis"
     @click="emit('open')"
     @keydown.enter.prevent="emit('open')"
   >
     <slot name="leading" />
     <div class="min-w-0 flex-1">
       <div class="flex items-baseline justify-between gap-3">
-        <p class="m-0 truncate text-[15px] font-medium">{{ title }}</p>
+        <p class="fc-card-title m-0 truncate text-[15px] font-medium">{{ title }}</p>
         <div class="shrink-0 text-[15px] font-semibold"><slot name="amount" /></div>
       </div>
-      <div class="mt-1 flex items-center justify-between gap-3">
-        <p class="m-0 min-w-0 truncate text-[13px] text-muted-color">{{ meta }}</p>
+      <div class="fc-card-second mt-1 flex items-center justify-between gap-3">
+        <p class="fc-card-meta m-0 min-w-0 truncate text-[13px] text-muted-color">{{ meta }}</p>
         <div class="shrink-0"><slot name="status" /></div>
       </div>
     </div>

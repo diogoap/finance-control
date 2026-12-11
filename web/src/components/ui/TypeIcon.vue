@@ -2,7 +2,7 @@
   <span
     :class="[
       'flex shrink-0 items-center justify-center',
-      size === 'lg' ? 'h-11 w-11 rounded-xl' : 'h-7 w-7 rounded-lg',
+      size === 'lg' ? 'fc-leading rounded-xl' : 'h-7 w-7 rounded-lg',
       isIncome ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative',
     ]"
     aria-hidden="true"

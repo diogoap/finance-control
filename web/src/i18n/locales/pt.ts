@@ -481,6 +481,7 @@ export default {
       theme: 'Tema',
       locale: 'Idioma e formato',
       pagination: 'Paginação',
+      tables: 'Tabelas',
     },
     theme: {
       appearance: 'Aparência',
@@ -523,6 +524,15 @@ export default {
     pagination: {
       pageSize: 'Linhas por página',
       pageSizeHint: 'Número de linhas exibidas por página nas listas.',
+    },
+    density: {
+      label: 'Densidade das linhas',
+      hint: 'Compacto mostra mais linhas na tela; confortável dá mais espaço a cada linha.',
+      options: {
+        comfortable: 'Confortável',
+        standard: 'Padrão',
+        compact: 'Compacto',
+      },
     },
   },
 

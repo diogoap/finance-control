@@ -82,8 +82,22 @@
 
       <section class="flex flex-col gap-4 pt-4 border-t border-line">
         <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
-          {{ $t('settings.sections.pagination') }}
+          {{ $t('settings.sections.tables') }}
         </h3>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium">{{ $t('settings.density.label') }}</label>
+          <SelectButton
+            v-model="densityChoice"
+            :options="densityOptions"
+            option-label="label"
+            option-value="value"
+            :allow-empty="false"
+            class="fc-segmented w-full sm:w-auto"
+            :aria-label="$t('settings.density.label')"
+          />
+          <small class="text-muted-color">{{ $t('settings.density.hint') }}</small>
+        </div>
 
         <div class="flex flex-col gap-1">
           <label for="pageSize" class="text-sm font-medium">{{ $t('settings.pagination.pageSize') }}</label>
@@ -133,6 +147,7 @@ import {
   setPageSize,
 } from '../composables/usePagination';
 import { useTheme, type ThemeMode } from '../composables/useTheme';
+import { DENSITY_OPTIONS, density, setDensity, type Density } from '../composables/useDensity';
 
 const props = defineProps<{ visible: boolean }>();
 const emit = defineEmits<{ (e: 'close'): void }>();
@@ -148,11 +163,13 @@ const formatChoice = ref<string>(AUTO);
 const customFormat = ref<string>('');
 const pageSizeChoice = ref<number>(DEFAULT_PAGE_SIZE);
 const themeChoice = ref<ThemeMode>(themeMode.value);
+const densityChoice = ref<Density>(density.value);
 
 const initialUi = ref<UiLocale | typeof AUTO>(AUTO);
 const initialFormat = ref<string>(AUTO);
 const initialCustomFormat = ref<string>('');
 const initialTheme = ref<ThemeMode>(themeMode.value);
+const initialDensity = ref<Density>(density.value);
 
 const uiOptions = computed(() => [
   { value: AUTO, label: `${t('settings.locale.autoOption')} (${detectUiLocale() === 'pt' ? t('settings.locale.languageOptions.pt') : t('settings.locale.languageOptions.en')})` },
@@ -175,6 +192,15 @@ const themeOptions = computed<{ value: ThemeMode; label: string; icon: string }[
   { value: 'light', label: t('settings.theme.modes.light'), icon: 'pi pi-sun' },
   { value: 'dark', label: t('settings.theme.modes.dark'), icon: 'pi pi-moon' },
 ]);
+
+const densityOptions = computed(() =>
+  DENSITY_OPTIONS.map((value) => ({ value, label: t(`settings.density.options.${value}`) })),
+);
+
+// Like the theme, density previews live while the dialog is open; Cancel reverts it.
+watch(densityChoice, (value) => {
+  if (density.value !== value) setDensity(value);
+});
 
 watch(themeChoice, (value) => {
   if (themeMode.value !== value) setThemeMode(value);
@@ -206,6 +232,9 @@ watch(
 
     themeChoice.value = themeMode.value;
     initialTheme.value = themeMode.value;
+
+    densityChoice.value = density.value;
+    initialDensity.value = density.value;
   },
   { immediate: true },
 );
@@ -286,6 +315,9 @@ function apply() {
 function handleClose() {
   if (themeMode.value !== initialTheme.value) {
     setThemeMode(initialTheme.value);
+  }
+  if (density.value !== initialDensity.value) {
+    setDensity(initialDensity.value);
   }
   emit('close');
 }
