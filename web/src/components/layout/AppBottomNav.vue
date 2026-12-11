@@ -15,7 +15,7 @@
             <span :class="pillClass(isExactActive)">
               <i :class="[item.icon, 'text-[17px]']" aria-hidden="true" />
             </span>
-            <span class="max-w-full truncate px-1">{{ $t(item.labelKey) }}</span>
+            <span class="max-w-full truncate px-1">{{ $t(item.shortLabelKey ?? item.labelKey) }}</span>
           </a>
         </router-link>
       </li>

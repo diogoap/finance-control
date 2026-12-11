@@ -559,6 +559,7 @@ export default {
     },
     nav: {
       more: 'More',
+      transfersShort: 'Transfers',
       manage: 'Manage',
       account: 'Account',
     },

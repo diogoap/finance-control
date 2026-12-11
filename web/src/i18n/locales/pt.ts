@@ -113,7 +113,7 @@ export default {
   },
 
   expenses: {
-    title: 'Cadastro de despesas',
+    title: 'Despesas',
     balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma despesa encontrada.',
@@ -193,7 +193,7 @@ export default {
   },
 
   incomes: {
-    title: 'Cadastro de receitas',
+    title: 'Receitas',
     balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma receita encontrada.',
@@ -273,7 +273,7 @@ export default {
   },
 
   transfers: {
-    title: 'Cadastro de transferências',
+    title: 'Transferências',
     balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma transferência encontrada.',
@@ -314,7 +314,7 @@ export default {
   },
 
   loans: {
-    title: 'Cadastro de empréstimos',
+    title: 'Empréstimos',
     balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhum empréstimo encontrado.',
@@ -374,7 +374,7 @@ export default {
   },
 
   accounts: {
-    title: 'Cadastro de contas',
+    title: 'Contas',
     table: {
       empty: 'Nenhuma conta encontrada.',
     },
@@ -425,7 +425,7 @@ export default {
   },
 
   categories: {
-    title: 'Cadastro de categorias',
+    title: 'Categorias',
     table: {
       empty: 'Nenhuma categoria encontrada.',
     },
@@ -559,6 +559,7 @@ export default {
     },
     nav: {
       more: 'Mais',
+      transfersShort: 'Transf.',
       manage: 'Cadastros',
       account: 'Conta',
     },
