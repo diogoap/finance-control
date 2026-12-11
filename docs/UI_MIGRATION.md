@@ -10,8 +10,10 @@ Read [ARCHITECTURE.md](./ARCHITECTURE.md) first for the overall system context.
 | ------------------- | --------------------------------------------------------------- |
 | Framework           | Vue 3 (Composition API) + TypeScript                            |
 | Build               | Vite, output to `web/dist/`, base path `/`                      |
-| Component library   | PrimeVue 4 (Aura preset, light/dark via `.dark` selector)       |
-| Styling             | Tailwind v4 utilities for layout/spacing only                   |
+| Component library   | PrimeVue 4, brand preset on Aura (`src/theme/preset.ts`), light/dark via `.dark` |
+| Styling             | Tailwind v4 + `tailwindcss-primeui` (theme-aware utilities); PrimeVue sits in a CSS layer below utilities |
+| Typography          | Inter Variable via `@fontsource-variable/inter` (self-hosted)   |
+| Layout              | Sidebar on desktop, bottom tab bar on phones (`src/components/layout/`) |
 | Icons               | PrimeIcons                                                      |
 | Routing             | Vue Router (HTML5 history at `/`) with public/private guard     |
 | State               | Composables in `web/src/composables/`; Pinia not yet needed     |
@@ -104,7 +106,7 @@ finance-control/
       favicon.png
     src/
       main.ts                        # createApp + plugins, mounts #app
-      App.vue                        # AppNavbar + Toast + ConfirmDialog + RouterView
+      App.vue                        # AppShell + Toast + ConfirmDialog + RouterView
       router.ts                      # Vue Router; auth guard via meta.public; calls consumeOAuthHash() before createWebHistory
       primevue.ts                    # Theme + pt-BR locale
       style.css
@@ -112,7 +114,8 @@ finance-control/
         api.ts                       # axios + auth interceptor + 401 redirect to /login
         session.ts                   # getSession(), isLoggedIn(), consumeOAuthHash()
       components/
-        AppNavbar.vue                # PrimeVue Menubar (hidden when not logged in)
+        layout/                      # AppShell, AppSidebar, AppBottomNav, UserMenu
+        ui/                          # PageHeader, PeriodSwitcher, StatusTag, MoneyAmount, RowActions, ListCard, ...
       views/
         HomeView.vue, CategoriesView.vue, IncomesView.vue, ExpensesView.vue,
         AccountsView.vue, TransfersView.vue, LoansView.vue,

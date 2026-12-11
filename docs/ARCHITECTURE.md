@@ -169,8 +169,8 @@ Tokens are opaque random strings stored in an array on the user document, so mul
 | Composables     | `web/src/composables/*.ts` (CRUD wrappers, theme, isMobile, ...) |
 | API client      | `web/src/lib/api.ts` (axios + auth interceptor) |
 | Session         | `web/src/lib/session.ts` (`getSession`, `isLoggedIn`, `consumeOAuthHash`) |
-| Navbar          | `web/src/components/AppNavbar.vue`           |
-| Theme + locale  | `web/src/primevue.ts`                        |
+| App shell       | `web/src/components/layout/` (sidebar, phone bottom bar, user menu) |
+| Theme + locale  | `web/src/primevue.ts`, brand preset in `web/src/theme/preset.ts` |
 
 Vue Router routes mirror the backend resources (`/expenses`, `/incomes`, `/accounts`, `/categories`, `/transfers`, `/loans`) plus `/`, `/login`, `/logoff`. The router's global `beforeEach` redirects unauthenticated requests to `/login` (routes flagged `meta.public: true` are exempt). The axios response interceptor calls `window.location.assign('/login')` on 401 from any API call.
 
@@ -241,11 +241,12 @@ finance-control/
 │   ├── public/                # favicon, etc. (copied to /dist at build time)
 │   └── src/
 │       ├── main.ts            # createApp + plugins, mounts #app
-│       ├── App.vue            # AppNavbar + Toast + ConfirmDialog + RouterView
+│       ├── App.vue            # AppShell (sidebar / bottom bar) + Toast + ConfirmDialog + RouterView
 │       ├── router.ts          # routes + auth guard; calls consumeOAuthHash() before createWebHistory
 │       ├── primevue.ts        # theme + pt-BR locale
+│       ├── theme/preset.ts    # brand colours on top of Aura
 │       ├── lib/               # api.ts (axios), session.ts, dateUtils.ts
-│       ├── components/AppNavbar.vue
+│       ├── components/        # layout/ (app shell), ui/ (shared page + list pieces)
 │       ├── views/             # one View per resource + LoginView/LogoffView
 │       └── composables/       # CRUD wrappers + theme/isMobile helpers
 └── backups/                   # mounted into the Mongo container
