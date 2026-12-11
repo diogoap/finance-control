@@ -2,12 +2,33 @@
 
 Guidelines for AI agents working in this repo. Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for full context.
 
+## Privacy (public repo)
+
+This repository is **public**. Treat everything you write here as published.
+
+- **Never put personal or environment-specific information** in code, comments, docs, commit messages, PR titles/descriptions, screenshots or test data. That includes:
+  - real names, emails, usernames;
+  - where the user lives or travels;
+  - real financial data (account and bank names, merchants, amounts, record counts or dates taken from the real database);
+  - hostnames, domains, IPs, server paths, local machine paths, and which deployment tools are used.
+- **Use made-up demo data** for screenshots, examples and fixtures (e.g. "Alex Morgan", `demo@example.com`, "Main checking"). Seed a throwaway database for UI checks; never point tools at the real one.
+- **`backups/` contains real data dumps** and is git-ignored. Never copy anything from it into the repo, a PR or a screenshot.
+- **Secrets live only in environment variables** (`.env` is git-ignored and must never be committed). If you need to look at `.env`, read variable names only, never print values.
+
 ## Workflow
 
-- **Never commit directly to `master`.** Always create a feature/chore branch (e.g. `feat/x`, `chore/x`, `fix/x`), push it, and open a PR via `gh pr create`. The user merges.
+- **Never commit directly to `master`.** Always create a feature/chore branch (e.g. `feat/x`, `chore/x`, `fix/x`) from the latest `origin/master`, push it, and open a PR via `gh pr create`. The user merges.
+- **Delete the branch after merge.** Suggest merges as `gh pr merge <n> --merge --delete-branch`, and remove the local branch afterwards (`git branch -d <branch>`).
 - Don't push branches with `--force` to shared refs, and don't push to `master` even with confirmation — use a PR.
 - Run `npx vue-tsc --noEmit` from `web/` before committing changes that touch the Vue app.
+- **Each commit should build on its own.** Stage files explicitly and check `git diff --cached --stat` before committing, so changes staged earlier (e.g. by `git rm`) don't land in the wrong commit.
 - Commit messages: short imperative subject, no body unless the *why* is non-obvious. Match the existing log style (`git log --oneline`).
+- **Every new UI string goes into both `web/src/i18n/locales/en.ts` and `pt.ts`.**
+- **Check UI changes visually** before opening the PR: run the app against a throwaway MongoDB with fake data and look at desktop and phone widths, in light and dark mode.
+- **One-off data scripts** (migrations, clean-ups):
+  - Default to a dry run, with a flag to write.
+  - Never run them against production yourself: the user runs them on the server after reviewing the dry run.
+  - Delete the script once it has been applied.
 
 ## Project shape
 
