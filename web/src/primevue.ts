@@ -1,4 +1,4 @@
-import Aura from '@primevue/themes/aura';
+import { FinancePreset } from './theme/preset';
 
 interface PrimeVueLocale {
   accept: string;
@@ -25,7 +25,7 @@ interface PrimeVueLocale {
 export function buildPrimevueConfig(locale: PrimeVueLocale) {
   return {
     theme: {
-      preset: Aura,
+      preset: FinancePreset,
       options: {
         darkModeSelector: '.dark',
       },
