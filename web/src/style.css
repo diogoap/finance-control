@@ -1,3 +1,6 @@
+/* Layer order: Tailwind utilities beat PrimeVue component styles (see primevue.ts) */
+@layer theme, base, primevue, components, utilities;
+
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 @import 'primeicons/primeicons.css';
@@ -150,6 +153,12 @@ body {
   background: transparent;
 }
 
+/* Row picked by right-click: soft highlight instead of an outline */
+.p-datatable .p-datatable-tbody > tr.p-datatable-contextmenu-row-selected {
+  outline: none;
+  background: var(--p-highlight-background);
+}
+
 /* Compact variant used inside dialogs (detail lines) */
 .p-datatable.p-datatable-sm .p-datatable-thead > tr > th,
 .p-datatable.p-datatable-sm .p-datatable-tbody > tr > td,
@@ -255,6 +264,13 @@ body {
 .p-contextmenu {
   border-radius: 12px;
   min-width: 11rem;
+}
+
+.fc-menu-danger .p-menu-item-label,
+.fc-menu-danger .p-menu-item-icon,
+.fc-menu-danger .p-contextmenu-item-label,
+.fc-menu-danger .p-contextmenu-item-icon {
+  color: var(--fc-negative) !important;
 }
 
 .p-toast .p-toast-message {
