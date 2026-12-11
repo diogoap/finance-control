@@ -550,6 +550,13 @@ export default {
   },
 
   ui: {
+    actions: {
+      save: 'Salvar',
+    },
+    dialog: {
+      lines: 'Detalhamento',
+      addLine: 'Adicionar item',
+    },
     nav: {
       more: 'Mais',
       manage: 'Cadastros',

@@ -6,7 +6,7 @@
     :height="size"
     role="img"
     :aria-label="$t('navbar.brand')"
-    class="shrink-0"
+    :class="['shrink-0', { 'fc-logo-inverted': inverted }]"
   >
     <circle cx="512" cy="655" r="310" class="fc-logo-mark" />
     <rect x="252" y="260" width="85" height="208" rx="18" class="fc-logo-mark" />
@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ size?: number }>(), { size: 32 });
+withDefaults(defineProps<{ size?: number; inverted?: boolean }>(), { size: 32, inverted: false });
 </script>
 
 <style scoped>
@@ -47,5 +47,15 @@ withDefaults(defineProps<{ size?: number }>(), { size: 32 });
 }
 .fc-logo-dollar {
   fill: var(--p-primary-contrast-color);
+}
+/* White mark for use on the dark brand gradient (login) */
+.fc-logo-inverted .fc-logo-mark {
+  fill: #ffffff;
+}
+.fc-logo-inverted .fc-logo-stroke {
+  stroke: #ffffff;
+}
+.fc-logo-inverted .fc-logo-dollar {
+  fill: var(--p-primary-800);
 }
 </style>

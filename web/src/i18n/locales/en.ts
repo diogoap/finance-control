@@ -550,6 +550,13 @@ export default {
   },
 
   ui: {
+    actions: {
+      save: 'Save',
+    },
+    dialog: {
+      lines: 'Split lines',
+      addLine: 'Add line',
+    },
     nav: {
       more: 'More',
       manage: 'Manage',

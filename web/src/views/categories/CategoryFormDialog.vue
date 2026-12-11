@@ -30,7 +30,7 @@
           data-lpignore="true"
           @focus="nameReadonly = false"
         />
-        <small v-if="submitted && errors.name" class="text-red-600">{{ errors.name }}</small>
+        <small v-if="submitted && errors.name" class="text-negative">{{ errors.name }}</small>
       </div>
 
       <div class="flex flex-col gap-1">
@@ -44,7 +44,7 @@
           :invalid="submitted && !!errors.type"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.type" class="text-red-600">{{ errors.type }}</small>
+        <small v-if="submitted && errors.type" class="text-negative">{{ errors.type }}</small>
       </div>
 
       <div class="flex items-center gap-2">
@@ -55,7 +55,7 @@
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>

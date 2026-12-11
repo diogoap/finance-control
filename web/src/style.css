@@ -290,6 +290,9 @@ body {
 
 .p-inputtext,
 .p-select,
+.p-select-label,
+.p-select-option,
+.p-textarea,
 .p-datepicker-input {
   font-size: 0.875rem;
 }

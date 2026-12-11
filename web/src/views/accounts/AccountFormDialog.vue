@@ -30,7 +30,7 @@
           data-lpignore="true"
           @focus="nameReadonly = false"
         />
-        <small v-if="submitted && errors.name" class="text-red-600">{{ errors.name }}</small>
+        <small v-if="submitted && errors.name" class="text-negative">{{ errors.name }}</small>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -45,7 +45,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -61,7 +61,7 @@
             :invalid="submitted && !!errors.initialBalance"
             input-class="w-full"
           />
-          <small v-if="submitted && errors.initialBalance" class="text-red-600">{{
+          <small v-if="submitted && errors.initialBalance" class="text-negative">{{
             errors.initialBalance
           }}</small>
         </div>
@@ -78,7 +78,7 @@
           :invalid="submitted && !!errors.order"
           input-class="w-full"
         />
-        <small v-if="submitted && errors.order" class="text-red-600">{{ errors.order }}</small>
+        <small v-if="submitted && errors.order" class="text-negative">{{ errors.order }}</small>
       </div>
 
       <div class="flex items-center gap-2">
@@ -89,7 +89,7 @@
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>

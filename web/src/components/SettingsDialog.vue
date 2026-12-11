@@ -9,7 +9,7 @@
   >
     <div class="flex flex-col gap-5">
       <section class="flex flex-col gap-4">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
           {{ $t('settings.sections.theme') }}
         </h3>
 
@@ -28,12 +28,12 @@
               <span>{{ slotProps.option.label }}</span>
             </template>
           </SelectButton>
-          <small class="text-slate-500">{{ $t('settings.theme.hint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.theme.hint') }}</small>
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
+      <section class="flex flex-col gap-4 pt-4 border-t border-line">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
           {{ $t('settings.sections.locale') }}
         </h3>
 
@@ -46,7 +46,7 @@
             option-label="label"
             option-value="value"
           />
-          <small class="text-slate-500">{{ $t('settings.locale.uiLanguageHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.locale.uiLanguageHint') }}</small>
         </div>
 
         <div class="flex flex-col gap-1">
@@ -64,24 +64,24 @@
             :placeholder="$t('settings.locale.customPlaceholder')"
             autocomplete="off"
           />
-          <small class="text-slate-500">{{ $t('settings.locale.formatLocaleHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.locale.formatLocaleHint') }}</small>
         </div>
 
-        <div class="flex flex-col gap-1 pt-3 border-t border-surface-200 dark:border-surface-700">
-          <span class="text-xs font-semibold text-slate-500 uppercase">{{ $t('settings.locale.preview') }}</span>
+        <div class="flex flex-col gap-1 pt-3 border-t border-line">
+          <span class="text-xs font-semibold text-muted-color uppercase">{{ $t('settings.locale.preview') }}</span>
           <div class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <span class="text-slate-500">{{ $t('settings.locale.previewDate') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewDate') }}:</span>
             <span class="tabular-nums">{{ previewDate }}</span>
-            <span class="text-slate-500">{{ $t('settings.locale.previewNumber') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewNumber') }}:</span>
             <span class="tabular-nums">{{ previewNumber }}</span>
-            <span class="text-slate-500">{{ $t('settings.locale.previewCurrency') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewCurrency') }}:</span>
             <span class="tabular-nums">{{ previewCurrency }}</span>
           </div>
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
+      <section class="flex flex-col gap-4 pt-4 border-t border-line">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
           {{ $t('settings.sections.pagination') }}
         </h3>
 
@@ -94,11 +94,11 @@
             option-label="label"
             option-value="value"
           />
-          <small class="text-slate-500">{{ $t('settings.pagination.pageSizeHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.pagination.pageSizeHint') }}</small>
         </div>
       </section>
 
-      <small v-if="localeWillReload" class="text-slate-500">{{ $t('settings.applyHintLocale') }}</small>
+      <small v-if="localeWillReload" class="text-muted-color">{{ $t('settings.applyHintLocale') }}</small>
     </div>
 
     <template #footer>
