@@ -44,6 +44,8 @@ GOOGLE_CLIENT_SECRET=your-client-secret
 GOOGLE_CALLBACK_URL=http://localhost:5173/auth/google/callback
 # The one account allowed to manage users through /api/users
 USERS_API_ADMIN_EMAIL=you@example.com
+# Optional: npm registry for Docker builds, if the public one is unreachable from containers
+# NPM_CONFIG_REGISTRY=https://your-registry.example/api/npm/
 ```
 
 `.env` is git-ignored. Never commit it.
@@ -57,6 +59,8 @@ docker compose up --build
 - **App:** http://localhost:5173 (Vite, reloads on save).
 - **API:** http://localhost:8500 (Express).
 - **MongoDB:** `localhost:27017`.
+
+If the build hangs on `npm install`, Docker probably can't reach the public npm registry (common on company networks). Set `NPM_CONFIG_REGISTRY` in `.env` to a registry it can reach, for example the one `npm config get registry` shows on your machine.
 
 ### 4. Allow your Google account
 
