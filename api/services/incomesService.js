@@ -309,7 +309,7 @@ module.exports = {
         if (val.errors.length == 0) {
             updateIncomeTotal(income);
             income.dueDate = calendarDate.toUtcMidnight(income.dueDate);
-            var incomesPromisse = Incomes.findByIdAndUpdate(id, income, { new: true });
+            var incomesPromisse = Incomes.findByIdAndUpdate(id, income, { returnDocument: 'after' });
 
             incomesPromisse.then(function (incomeEdited) {
                 if (incomeEdited == null) {

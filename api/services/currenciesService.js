@@ -245,7 +245,7 @@ module.exports = {
                         callbackError('Moeda default já existe', 400);
                     } else {
 
-                        var currenciesPromisse = Currencies.findByIdAndUpdate(id, currency, { new: true });
+                        var currenciesPromisse = Currencies.findByIdAndUpdate(id, currency, { returnDocument: 'after' });
 
                         currenciesPromisse.then(function (currencyEdited) {
                             if (currencyEdited == null) {

@@ -12,7 +12,7 @@ var passport = require('passport');
 var GoogleStrategy = require('passport-google-oauth').OAuth2Strategy;
 
 // Configuration ===============================================================
-var promise = mongoose.connect(databaseUrl, { useNewUrlParser: true, useUnifiedTopology: true, retryWrites: false });
+var promise = mongoose.connect(databaseUrl, { retryWrites: false });
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');

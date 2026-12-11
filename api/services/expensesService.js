@@ -310,7 +310,7 @@ module.exports = {
         if (val.errors.length == 0) {
             updateExpenseTotal(expense);
             expense.dueDate = calendarDate.toUtcMidnight(expense.dueDate);
-            var expensesPromisse = Expenses.findByIdAndUpdate(id, expense, { new: true });
+            var expensesPromisse = Expenses.findByIdAndUpdate(id, expense, { returnDocument: 'after' });
 
             expensesPromisse.then(function (expenseEdited) {
                 if (expenseEdited == null) {

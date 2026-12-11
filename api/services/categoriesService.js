@@ -92,7 +92,7 @@ module.exports = {
         var val = new Validator().validate(category, categorySchema);
 
         if (val.errors.length == 0) {
-            var categoriesPromisse = Categories.findByIdAndUpdate(id, category, { new: true });
+            var categoriesPromisse = Categories.findByIdAndUpdate(id, category, { returnDocument: 'after' });
 
             categoriesPromisse.then(function (categoryEdited) {
                 if (categoryEdited == null) {
