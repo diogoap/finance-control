@@ -2,7 +2,12 @@
 
 A personal finance web app for tracking expenses, incomes, transfers and loans across several bank accounts and currencies. It shows, month by month, what is planned and what has actually been paid, so you always know the balance you will end the period with. Sign-in is with Google, and each user only sees their own data.
 
-![Overview screen (demo data)](docs/screenshots/after-home-desktop.jpg)
+<p>
+  <img src="docs/screenshots/after-home-desktop.jpg" alt="Overview dashboard on desktop" width="640">
+  <img src="docs/screenshots/after-expenses-phone.jpg" alt="Expenses list on a phone" width="150">
+</p>
+
+<sub>Screenshots use made-up demo data. More in [docs/screenshots](docs/screenshots).</sub>
 
 ## Features
 
@@ -10,7 +15,7 @@ A personal finance web app for tracking expenses, incomes, transfers and loans a
 - **Transfers** between accounts and **loans** you gave or took.
 - **Overview dashboard**: income, expenses, period and final balance, spending by category and balance per account, as a forecast (all entries) or actual (only paid ones).
 - **Multiple accounts and currencies** (EUR, USD, BRL, …).
-- English and Portuguese, light and dark mode, and a phone layout that can be installed as a home-screen app.
+- English and Portuguese, light and dark mode, three row densities for long lists, and a phone layout that can be installed as a home-screen app.
 
 ## Tech stack
 
@@ -93,7 +98,7 @@ docker/          Dockerfile
 docs/            Architecture notes and screenshots
 ```
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (system design and data model), [docs/UI_MIGRATION.md](docs/UI_MIGRATION.md) (frontend stack and gotchas) and [CLAUDE.md](CLAUDE.md) (contributor and AI-agent guidelines).
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (system design and data model) and [CLAUDE.md](CLAUDE.md) (conventions, gotchas and contributor/AI-agent guidelines).
 
 ## Contributing
 
