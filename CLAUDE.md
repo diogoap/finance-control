@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidelines for AI agents working in this repo. Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/UI_MIGRATION.md](./docs/UI_MIGRATION.md) for full context.
+Guidelines for AI agents working in this repo. Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for full context.
 
 ## Workflow
 
@@ -33,7 +33,8 @@ Guidelines for AI agents working in this repo. Read [docs/ARCHITECTURE.md](./doc
 - Full stack: `docker compose -f docker-compose.yml up` (Express on `:8500`, Vite hot-reload on `:5173`, Mongo).
 - Web only: `cd web && npm install && npm run dev`.
 - Build: `npm --prefix web run build` (also runs from `package.json` root via `npm run build:web`).
+- `docker-compose.yml` keeps Linux-installed deps in named volumes over `node_modules`, so the host's `web/node_modules` can look empty. If the containers' deps break: `docker compose down && docker volume rm finance-control_web_frontend_node_modules && docker compose up --build`.
 
 ## Production
 
-Portainer runs `docker compose -f docker-compose-server.yml up`. `docker/web/Dockerfile` is multi-stage and builds `web/dist` itself in a `web-builder` stage — no separate build step needed before deploy.
+The server runs `docker compose -f docker-compose-server.yml up`. `docker/web/Dockerfile` is multi-stage and builds `web/dist` itself in a `web-builder` stage — no separate build step needed before deploy.

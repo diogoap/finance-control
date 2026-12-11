@@ -186,7 +186,7 @@ flowchart LR
 
     subgraph prod[Server — docker-compose-server.yml]
         webProd[web<br/>restart: unless-stopped<br/>inline env vars]
-        mongoProd[(mongodb:8.0.9<br/>volume: /opt/finance-control/data/db<br/>restart: unless-stopped)]
+        mongoProd[(mongodb:8.0.9<br/>volume: host data directory<br/>restart: unless-stopped)]
         webProd <--> mongoProd
     end
 ```
