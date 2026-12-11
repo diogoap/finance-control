@@ -26,7 +26,9 @@ services:
     networks:
       - fc-network
     volumes:
-      - /opt/finance-control/data/db/:/data/db
+      # Host folder that holds the database files. Required: compose stops with
+      # this message (before touching any container) if it is not set.
+      - ${MONGO_DATA_DIR:?Set MONGO_DATA_DIR to the host folder for the MongoDB data}:/data/db
 
 networks:
   fc-network:
