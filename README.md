@@ -86,7 +86,7 @@ Add your email to the `users` collection as in step 4, using `mongosh` against y
 
 ## Production
 
-`docker compose -f docker-compose-server.yml up --build` builds the web app inside the image and runs the API, which serves the app on port 8500, plus MongoDB. It reads the same environment variables as above. Set `GOOGLE_CALLBACK_URL` to your public domain.
+`docker compose -f docker-compose-server.yml up --build` builds the web app inside the image and runs the API, which serves the app on port 8500, plus MongoDB. It reads the same environment variables as above, plus `MONGO_DATA_DIR`, the host folder where MongoDB keeps its files. Set `GOOGLE_CALLBACK_URL` to your public domain.
 
 ## Project layout
 
