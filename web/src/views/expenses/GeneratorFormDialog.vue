@@ -27,7 +27,7 @@
             show-icon
             :invalid="submitted && !!errors.initialDate"
           />
-          <small v-if="submitted && errors.initialDate" class="text-red-600">{{
+          <small v-if="submitted && errors.initialDate" class="text-negative">{{
             errors.initialDate
           }}</small>
         </div>
@@ -41,7 +41,7 @@
             :invalid="submitted && !!errors.installments"
             :use-grouping="false"
           />
-          <small v-if="submitted && errors.installments" class="text-red-600">{{
+          <small v-if="submitted && errors.installments" class="text-negative">{{
             errors.installments
           }}</small>
         </div>
@@ -59,7 +59,7 @@
             :invalid="submitted && !!errors.dueDateType"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.dueDateType" class="text-red-600">{{
+          <small v-if="submitted && errors.dueDateType" class="text-negative">{{
             errors.dueDateType
           }}</small>
         </div>
@@ -76,7 +76,7 @@
             :invalid="submitted && !!errors.dueDateTypeDay"
             :use-grouping="false"
           />
-          <small v-if="submitted && errors.dueDateTypeDay" class="text-red-600">{{
+          <small v-if="submitted && errors.dueDateTypeDay" class="text-negative">{{
             errors.dueDateTypeDay
           }}</small>
         </div>
@@ -94,7 +94,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.fields.currency')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -109,7 +109,7 @@
             :locale="numberLocale"
             input-class="text-right"
           />
-          <small v-if="submitted && errors.amount" class="text-red-600">{{
+          <small v-if="submitted && errors.amount" class="text-negative">{{
             errors.amount
           }}</small>
         </div>
@@ -124,7 +124,7 @@
           autocomplete="off"
           :invalid="submitted && !!errors.description"
         />
-        <small v-if="submitted && errors.description" class="text-red-600">{{
+        <small v-if="submitted && errors.description" class="text-negative">{{
           errors.description
         }}</small>
       </div>
@@ -162,7 +162,7 @@
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.account_id" class="text-red-600">{{
+        <small v-if="submitted && errors.account_id" class="text-negative">{{
           errors.account_id
         }}</small>
       </div>
@@ -178,7 +178,7 @@
           :invalid="submitted && !!errors.category_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.category_id" class="text-red-600">{{
+        <small v-if="submitted && errors.category_id" class="text-negative">{{
           errors.category_id
         }}</small>
       </div>
@@ -191,7 +191,7 @@
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="submitting || loading" @click="handleSubmit" />
+      <Button :label="$t('common.actions.generate')" icon="pi pi-calendar-plus" :disabled="submitting || loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>

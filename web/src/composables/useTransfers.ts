@@ -27,7 +27,6 @@ export type TransferFormPayload = Omit<
 export function useTransfers() {
   const rows = ref<Transfer[]>([]);
   const loading = ref(false);
-  const selected = ref<Transfer | null>(null);
   const balance = ref<number>(0);
 
   async function fetchAll(begin: Date, end: Date) {
@@ -40,7 +39,6 @@ export function useTransfers() {
       ]);
       rows.value = transfersResp.data;
       balance.value = balanceResp.data?.current?.all?.partialBalance ?? 0;
-      selected.value = null;
     } finally {
       loading.value = false;
     }
@@ -67,7 +65,6 @@ export function useTransfers() {
   return {
     rows,
     loading,
-    selected,
     balance,
     fetchAll,
     getById,

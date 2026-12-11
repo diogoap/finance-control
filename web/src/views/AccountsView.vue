@@ -1,131 +1,129 @@
 <template>
-  <div class="container mx-auto px-4 py-6">
-    <h1 class="text-xl font-semibold mb-4">{{ $t('accounts.title') }}</h1>
+  <div>
+    <PageHeader :title="$t('accounts.title')" :primary-label="$t('ui.new.account')" @primary="openNew" />
 
-    <Toolbar class="mb-4">
-      <template #start>
-        <div class="flex gap-2 flex-wrap">
-          <Button
-            icon="pi pi-plus"
-            severity="primary"
-            size="small"
-            :aria-label="$t('accounts.tooltips.add')"
-            v-tooltip.bottom="$t('accounts.tooltips.add')"
-            @click="openNew"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-pencil"
-            severity="primary"
-            size="small"
-            :aria-label="$t('accounts.tooltips.edit')"
-            :disabled="!selected"
-            v-tooltip.bottom="$t('accounts.tooltips.edit')"
-            @click="selected && openEditFor(selected._id)"
-          />
-          <Button
-            v-if="selected?.enabled === true"
-            class="hidden md:inline-flex"
-            icon="pi pi-times"
-            severity="primary"
-            size="small"
-            :aria-label="$t('accounts.tooltips.deactivate')"
-            v-tooltip.bottom="$t('accounts.tooltips.deactivate')"
-            @click="confirmToggleFor(selected._id, false)"
-          />
-          <Button
-            v-if="selected?.enabled === false"
-            class="hidden md:inline-flex"
-            icon="pi pi-check"
-            severity="primary"
-            size="small"
-            :aria-label="$t('accounts.tooltips.activate')"
-            v-tooltip.bottom="$t('accounts.tooltips.activate')"
-            @click="confirmToggleFor(selected._id, true)"
-          />
-          <ToolbarSearch
-            v-model="searchTerm"
-            :placeholder="$t('accounts.searchPlaceholder')"
-          />
-        </div>
-      </template>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <label class="flex h-10 cursor-pointer items-center gap-2.5 text-sm font-medium">
+        <ToggleSwitch v-model="listDisabled" input-id="accountsShowInactive" />
+        {{ $t('ui.list.showInactive') }}
+      </label>
+      <div class="w-full sm:w-64 lg:w-72">
+        <ToolbarSearch v-model="searchTerm" :placeholder="$t('accounts.searchPlaceholder')" />
+      </div>
+    </div>
 
-      <template #end>
-        <label class="flex items-center gap-2 text-sm">
-          <Checkbox v-model="listDisabled" binary @change="fetchAll" />
-          {{ $t('accounts.options.listInactive') }}
-        </label>
-      </template>
-    </Toolbar>
-
-    <DataTable
-      v-model:selection="selected"
-      v-model:context-menu-selection="selected"
-      :value="filteredRows"
-      :loading="loading"
-      data-key="_id"
-      selection-mode="single"
-      :context-menu="!isMobile"
-      removable-sort
-      striped-rows
-      :paginator="filteredRows.length > pageSize"
-      :rows="pageSize"
-      class="p-datatable-sm"
-      @row-contextmenu="onRowContext"
-    >
-      <template #footer>{{ $t('common.records', { count: filteredRows.length }) }}</template>
-      <Column field="name" :header="$t('accounts.headers.name')" sortable />
-      <Column
-        field="initialBalance"
-        :header="$t('accounts.headers.initialBalance')"
-        sortable
-        style="width: 8rem"
-        header-class="header-end"
+    <div v-if="!isMobile" class="fc-card overflow-hidden">
+      <DataTable
+        v-model:context-menu-selection="rowMenuTarget"
+        :value="filteredRows"
+        :loading="loading"
+        data-key="_id"
+        context-menu
+        removable-sort
+        :paginator="filteredRows.length > pageSize"
+        :rows="pageSize"
+        @row-contextmenu="onRowContext"
+        @row-dblclick="(e) => openEditFor(e.data._id)"
       >
-        <template #body="{ data }">
-          <span class="block text-right">{{
-            formatCurrency(data.initialBalance, data._currency?.currencyCode)
-          }}</span>
+        <Column field="name" :header="$t('accounts.headers.name')" sortable>
+          <template #body="{ data }">
+            <span class="flex items-center gap-3">
+              <span
+                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-highlight text-primary"
+                aria-hidden="true"
+              >
+                <i class="pi pi-building-columns text-[11px]" />
+              </span>
+              <span class="font-medium">{{ data.name }}</span>
+              <span
+                v-if="data._currency?.currencyCode"
+                class="rounded-md bg-surface-100 px-1.5 py-0.5 text-[11px] font-semibold text-muted-color dark:bg-surface-800"
+              >
+                {{ data._currency.currencyCode }}
+              </span>
+            </span>
+          </template>
+          <template #footer>
+            <span class="font-medium text-muted-color">{{ $t('common.records', { count: filteredRows.length }) }}</span>
+          </template>
+        </Column>
+        <Column field="order" :header="$t('accounts.headers.order')" sortable style="width: 6rem">
+          <template #body="{ data }">
+            <span class="tabular-nums text-muted-color">{{ data.order }}</span>
+          </template>
+        </Column>
+        <Column field="enabled" :header="$t('common.fields.status')" sortable style="width: 9rem">
+          <template #body="{ data }">
+            <StatusTag v-bind="activeStatus(t, data.enabled)" />
+          </template>
+        </Column>
+        <Column
+          field="initialBalance"
+          :header="$t('accounts.headers.initialBalance')"
+          sortable
+          style="width: 11rem"
+          header-class="header-end"
+        >
+          <template #body="{ data }">
+            <MoneyAmount
+              :value="data.initialBalance"
+              :currency="data._currency?.currencyCode"
+              class="block text-right font-semibold"
+            />
+          </template>
+        </Column>
+        <Column style="width: 6.5rem">
+          <template #body="{ data }">
+            <RowActions :actions="quickActions(data)" @more="(e) => openRowMenu(e, data)" />
+          </template>
+        </Column>
+        <template #empty>
+          <EmptyState :title="emptyTitle" icon="pi pi-building-columns" />
         </template>
-      </Column>
-      <Column
-        field="order"
-        :header="$t('accounts.headers.order')"
-        sortable
-        style="width: 6rem"
-        class="text-center hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      />
-      <Column :header="$t('accounts.headers.active')" style="width: 5rem" class="text-center">
-        <template #body="{ data }">
-          <i
-            :class="data.enabled ? 'pi pi-check text-green-600' : 'pi pi-times text-red-600'"
-            :aria-label="data.enabled ? $t('accounts.activeLabel') : $t('accounts.inactiveLabel')"
-          />
+      </DataTable>
+    </div>
+
+    <template v-else>
+      <div class="mb-2 px-1 text-[13px] text-muted-color">
+        {{ $t('common.records', { count: filteredRows.length }) }}
+      </div>
+      <div class="fc-card divide-y divide-line-subtle overflow-hidden">
+        <template v-if="loading && rows.length === 0">
+          <div v-for="n in 4" :key="n" class="flex items-center gap-3 px-4 py-3">
+            <Skeleton shape="square" size="2.75rem" border-radius="12px" />
+            <div class="flex-1"><Skeleton width="50%" class="mb-2" /><Skeleton width="30%" /></div>
+          </div>
         </template>
-      </Column>
-      <Column
-        class="md:hidden text-center"
-        header-class="md:hidden"
-        style="width: 3rem"
-      >
-        <template #body="{ data }">
-          <Button
-            icon="pi pi-ellipsis-v"
-            text
-            rounded
-            size="small"
-            :aria-label="$t('accounts.headers.actions')"
-            aria-haspopup="menu"
-            @click.stop="openRowMenu($event, data)"
-          />
-        </template>
-      </Column>
-      <template #empty>{{ $t('accounts.table.empty') }}</template>
-    </DataTable>
+        <ListCard
+          v-for="row in filteredRows"
+          v-else
+          :key="row._id"
+          :title="row.name"
+          :meta="metaOf(row)"
+          @open="openEditFor(row._id)"
+          @more="(e) => openRowMenu(e, row)"
+        >
+          <template #leading>
+            <span
+              class="fc-leading flex shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
+              aria-hidden="true"
+            >
+              <i class="pi pi-building-columns text-sm" />
+            </span>
+          </template>
+          <template #amount>
+            <MoneyAmount :value="row.initialBalance" :currency="row._currency?.currencyCode" />
+          </template>
+          <template #status>
+            <StatusTag v-if="!row.enabled" v-bind="activeStatus(t, row.enabled)" />
+          </template>
+        </ListCard>
+        <EmptyState v-if="!loading && filteredRows.length === 0" :title="emptyTitle" icon="pi pi-building-columns" />
+      </div>
+    </template>
 
     <Menu ref="rowMenu" :model="rowMenuItems" :popup="true" append-to="body" />
-    <ContextMenu v-if="!isMobile" ref="ctxMenu" :model="rowMenuItems" append-to="body" />
+    <ContextMenu ref="ctxMenu" :model="rowMenuItems" append-to="body" />
 
     <AccountFormDialog
       :visible="dialog.visible"
@@ -139,25 +137,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
-import Button from 'primevue/button';
-import ToolbarSearch from '../components/ToolbarSearch.vue';
-import Toolbar from 'primevue/toolbar';
-import Checkbox from 'primevue/checkbox';
+import ToggleSwitch from 'primevue/toggleswitch';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import Skeleton from 'primevue/skeleton';
 import type { MenuItem } from 'primevue/menuitem';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
+import ToolbarSearch from '../components/ToolbarSearch.vue';
+import PageHeader from '../components/ui/PageHeader.vue';
+import MoneyAmount from '../components/ui/MoneyAmount.vue';
+import StatusTag from '../components/ui/StatusTag.vue';
+import RowActions, { type RowAction } from '../components/ui/RowActions.vue';
+import ListCard from '../components/ui/ListCard.vue';
+import EmptyState from '../components/ui/EmptyState.vue';
 import { useAccounts, type Account, type NewAccount } from '../composables/useAccounts';
 import { useReferenceData } from '../composables/useReferenceData';
 import { useIsMobile } from '../composables/useIsMobile';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
-import { formatCurrency } from '../lib/dateUtils';
+import { activeStatus } from '../lib/statusTags';
 import AccountFormDialog from './accounts/AccountFormDialog.vue';
 
 const toast = useToast();
@@ -165,8 +168,7 @@ const confirm = useConfirm();
 const { t } = useI18n();
 const { isMobile } = useIsMobile();
 
-const { rows, loading, selected, listDisabled, fetchAll, create, update, toggleEnabled } =
-  useAccounts();
+const { rows, loading, listDisabled, fetchAll, create, update, toggleEnabled } = useAccounts();
 const { invalidate } = useReferenceData();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
@@ -184,22 +186,31 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   const row = rowMenuTarget.value;
   if (!row) return [];
   return [
-    {
-      label: t('accounts.menu.edit'),
-      icon: 'pi pi-pencil',
-      command: () => openEditFor(row._id),
-    },
+    { label: t('accounts.menu.edit'), icon: 'pi pi-pencil', command: () => openEditFor(row._id) },
     {
       label: row.enabled ? t('accounts.menu.deactivate') : t('accounts.menu.activate'),
-      icon: row.enabled ? 'pi pi-times' : 'pi pi-check',
+      icon: row.enabled ? 'pi pi-eye-slash' : 'pi pi-eye',
       command: () => confirmToggleFor(row._id, !row.enabled),
     },
   ];
 });
 
-onMounted(() => {
+const emptyTitle = computed(() => (searchTerm.value ? t('ui.list.noResults') : t('accounts.table.empty')));
+
+onMounted(load);
+watch(listDisabled, load);
+
+function load() {
   fetchAll().catch((err) => onLoadError(extractStatus(err)));
-});
+}
+
+function metaOf(row: Account): string {
+  return [row._currency?.currencyCode, `${t('accounts.headers.order')} ${row.order}`].filter(Boolean).join(' · ');
+}
+
+function quickActions(row: Account): RowAction[] {
+  return [{ icon: 'pi pi-pencil', label: t('accounts.menu.edit'), run: () => openEditFor(row._id) }];
+}
 
 function openNew() {
   dialog.mode = 'new';
@@ -248,8 +259,9 @@ function confirmToggleFor(id: string, enable: boolean) {
   confirm.require({
     message: enable ? t('accounts.confirm.activateMessage') : t('accounts.confirm.deactivateMessage'),
     header: enable ? t('accounts.confirm.activateHeader') : t('accounts.confirm.deactivateHeader'),
+    icon: enable ? 'pi pi-eye' : 'pi pi-eye-slash',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: enable ? t('common.actions.activate') : t('common.actions.deactivate') },
     accept: async () => {
       try {
         await toggleEnabled(id, enable);

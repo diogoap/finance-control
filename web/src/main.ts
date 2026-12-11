@@ -11,7 +11,9 @@ import en from './i18n/locales/en';
 import pt from './i18n/locales/pt';
 import { uiLocale } from './lib/userLocale';
 import { buildPrimevueConfig } from './primevue';
+import '@fontsource-variable/inter';
 import './composables/useTheme';
+import './composables/useDensity';
 import './style.css';
 
 const app = createApp(App);

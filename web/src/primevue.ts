@@ -1,4 +1,4 @@
-import Aura from '@primevue/themes/aura';
+import { FinancePreset } from './theme/preset';
 
 interface PrimeVueLocale {
   accept: string;
@@ -25,9 +25,12 @@ interface PrimeVueLocale {
 export function buildPrimevueConfig(locale: PrimeVueLocale) {
   return {
     theme: {
-      preset: Aura,
+      preset: FinancePreset,
       options: {
         darkModeSelector: '.dark',
+        // PrimeVue styles live in their own layer, below Tailwind utilities, so
+        // classes like `hidden` or `h-10` on PrimeVue components take effect.
+        cssLayer: { name: 'primevue', order: 'theme, base, primevue' },
       },
     },
     locale,

@@ -9,7 +9,7 @@
   >
     <div class="flex flex-col gap-5">
       <section class="flex flex-col gap-4">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
           {{ $t('settings.sections.theme') }}
         </h3>
 
@@ -28,12 +28,12 @@
               <span>{{ slotProps.option.label }}</span>
             </template>
           </SelectButton>
-          <small class="text-slate-500">{{ $t('settings.theme.hint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.theme.hint') }}</small>
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
+      <section class="flex flex-col gap-4 pt-4 border-t border-line">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
           {{ $t('settings.sections.locale') }}
         </h3>
 
@@ -46,7 +46,7 @@
             option-label="label"
             option-value="value"
           />
-          <small class="text-slate-500">{{ $t('settings.locale.uiLanguageHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.locale.uiLanguageHint') }}</small>
         </div>
 
         <div class="flex flex-col gap-1">
@@ -64,26 +64,40 @@
             :placeholder="$t('settings.locale.customPlaceholder')"
             autocomplete="off"
           />
-          <small class="text-slate-500">{{ $t('settings.locale.formatLocaleHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.locale.formatLocaleHint') }}</small>
         </div>
 
-        <div class="flex flex-col gap-1 pt-3 border-t border-surface-200 dark:border-surface-700">
-          <span class="text-xs font-semibold text-slate-500 uppercase">{{ $t('settings.locale.preview') }}</span>
+        <div class="flex flex-col gap-1 pt-3 border-t border-line">
+          <span class="text-xs font-semibold text-muted-color uppercase">{{ $t('settings.locale.preview') }}</span>
           <div class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <span class="text-slate-500">{{ $t('settings.locale.previewDate') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewDate') }}:</span>
             <span class="tabular-nums">{{ previewDate }}</span>
-            <span class="text-slate-500">{{ $t('settings.locale.previewNumber') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewNumber') }}:</span>
             <span class="tabular-nums">{{ previewNumber }}</span>
-            <span class="text-slate-500">{{ $t('settings.locale.previewCurrency') }}:</span>
+            <span class="text-muted-color">{{ $t('settings.locale.previewCurrency') }}:</span>
             <span class="tabular-nums">{{ previewCurrency }}</span>
           </div>
         </div>
       </section>
 
-      <section class="flex flex-col gap-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide m-0">
-          {{ $t('settings.sections.pagination') }}
+      <section class="flex flex-col gap-4 pt-4 border-t border-line">
+        <h3 class="text-xs font-semibold text-muted-color uppercase tracking-wide m-0">
+          {{ $t('settings.sections.tables') }}
         </h3>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium">{{ $t('settings.density.label') }}</label>
+          <SelectButton
+            v-model="densityChoice"
+            :options="densityOptions"
+            option-label="label"
+            option-value="value"
+            :allow-empty="false"
+            class="fc-segmented w-full sm:w-auto"
+            :aria-label="$t('settings.density.label')"
+          />
+          <small class="text-muted-color">{{ $t('settings.density.hint') }}</small>
+        </div>
 
         <div class="flex flex-col gap-1">
           <label for="pageSize" class="text-sm font-medium">{{ $t('settings.pagination.pageSize') }}</label>
@@ -94,11 +108,11 @@
             option-label="label"
             option-value="value"
           />
-          <small class="text-slate-500">{{ $t('settings.pagination.pageSizeHint') }}</small>
+          <small class="text-muted-color">{{ $t('settings.pagination.pageSizeHint') }}</small>
         </div>
       </section>
 
-      <small v-if="localeWillReload" class="text-slate-500">{{ $t('settings.applyHintLocale') }}</small>
+      <small v-if="localeWillReload" class="text-muted-color">{{ $t('settings.applyHintLocale') }}</small>
     </div>
 
     <template #footer>
@@ -133,6 +147,7 @@ import {
   setPageSize,
 } from '../composables/usePagination';
 import { useTheme, type ThemeMode } from '../composables/useTheme';
+import { DENSITY_OPTIONS, density, setDensity, type Density } from '../composables/useDensity';
 
 const props = defineProps<{ visible: boolean }>();
 const emit = defineEmits<{ (e: 'close'): void }>();
@@ -148,11 +163,13 @@ const formatChoice = ref<string>(AUTO);
 const customFormat = ref<string>('');
 const pageSizeChoice = ref<number>(DEFAULT_PAGE_SIZE);
 const themeChoice = ref<ThemeMode>(themeMode.value);
+const densityChoice = ref<Density>(density.value);
 
 const initialUi = ref<UiLocale | typeof AUTO>(AUTO);
 const initialFormat = ref<string>(AUTO);
 const initialCustomFormat = ref<string>('');
 const initialTheme = ref<ThemeMode>(themeMode.value);
+const initialDensity = ref<Density>(density.value);
 
 const uiOptions = computed(() => [
   { value: AUTO, label: `${t('settings.locale.autoOption')} (${detectUiLocale() === 'pt' ? t('settings.locale.languageOptions.pt') : t('settings.locale.languageOptions.en')})` },
@@ -175,6 +192,15 @@ const themeOptions = computed<{ value: ThemeMode; label: string; icon: string }[
   { value: 'light', label: t('settings.theme.modes.light'), icon: 'pi pi-sun' },
   { value: 'dark', label: t('settings.theme.modes.dark'), icon: 'pi pi-moon' },
 ]);
+
+const densityOptions = computed(() =>
+  DENSITY_OPTIONS.map((value) => ({ value, label: t(`settings.density.options.${value}`) })),
+);
+
+// Like the theme, density previews live while the dialog is open; Cancel reverts it.
+watch(densityChoice, (value) => {
+  if (density.value !== value) setDensity(value);
+});
 
 watch(themeChoice, (value) => {
   if (themeMode.value !== value) setThemeMode(value);
@@ -206,6 +232,9 @@ watch(
 
     themeChoice.value = themeMode.value;
     initialTheme.value = themeMode.value;
+
+    densityChoice.value = density.value;
+    initialDensity.value = density.value;
   },
   { immediate: true },
 );
@@ -286,6 +315,9 @@ function apply() {
 function handleClose() {
   if (themeMode.value !== initialTheme.value) {
     setThemeMode(initialTheme.value);
+  }
+  if (density.value !== initialDensity.value) {
+    setDensity(initialDensity.value);
   }
   emit('close');
 }

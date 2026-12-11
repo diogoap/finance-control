@@ -27,7 +27,7 @@
           autocomplete="off"
           maxlength="100"
         />
-        <small v-if="submitted && errors.description" class="text-red-600">{{
+        <small v-if="submitted && errors.description" class="text-negative">{{
           errors.description
         }}</small>
       </div>
@@ -42,7 +42,7 @@
             show-icon
             :invalid="submitted && !!errors.dueDate"
           />
-          <small v-if="submitted && errors.dueDate" class="text-red-600">{{
+          <small v-if="submitted && errors.dueDate" class="text-negative">{{
             errors.dueDate
           }}</small>
         </div>
@@ -57,7 +57,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.fields.currency')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -80,7 +80,7 @@
             :locale="numberLocale"
             input-class="text-right"
           />
-          <small v-if="submitted && errors.amount" class="text-red-600">{{ errors.amount }}</small>
+          <small v-if="submitted && errors.amount" class="text-negative">{{ errors.amount }}</small>
         </div>
         <div v-if="hasDetail" class="col-span-12 min-[480px]:col-span-6 sm:col-span-4 flex flex-col gap-1">
           <label for="incomeAmountReceived" class="text-sm font-medium">{{ $t('common.fields.receivedAmount') }}</label>
@@ -108,7 +108,7 @@
             :invalid="submitted && !!errors.account_id"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.account_id" class="text-red-600">{{
+          <small v-if="submitted && errors.account_id" class="text-negative">{{
             errors.account_id
           }}</small>
         </div>
@@ -123,7 +123,7 @@
             :invalid="submitted && !!errors.category_id"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.category_id" class="text-red-600">{{
+          <small v-if="submitted && errors.category_id" class="text-negative">{{
             errors.category_id
           }}</small>
         </div>
@@ -142,7 +142,7 @@
             :placeholder="$t('common.placeholders.select')"
             @change="onChangeStatus"
           />
-          <small v-if="submitted && errors.status" class="text-red-600">{{ errors.status }}</small>
+          <small v-if="submitted && errors.status" class="text-negative">{{ errors.status }}</small>
         </div>
         <div class="col-span-12 sm:col-span-6 flex flex-col gap-1">
           <label for="incomeAmountReceived" class="text-sm font-medium">{{ $t('common.fields.receivedAmount') }}</label>
@@ -156,7 +156,7 @@
             :locale="numberLocale"
             input-class="text-right"
           />
-          <small v-if="submitted && errors.amountReceived" class="text-red-600">{{
+          <small v-if="submitted && errors.amountReceived" class="text-negative">{{
             errors.amountReceived
           }}</small>
         </div>
@@ -167,132 +167,78 @@
         <Textarea id="incomeNotes" v-model="form.notes" rows="2" autocomplete="off" />
       </div>
 
-      <div class="flex flex-col gap-2">
-        <Toolbar class="!p-2">
-          <template #start>
-            <div class="flex gap-2">
-              <Button
-                icon="pi pi-plus"
-                size="small"
-                :aria-label="$t('common.actions.add')"
-                v-tooltip.bottom="$t('common.actions.add')"
-                @click="openDetail('new', null)"
-              />
-              <Button
-                class="hidden md:inline-flex"
-                icon="pi pi-pencil"
-                size="small"
-                :disabled="!selectedDetail"
-                :aria-label="$t('common.actions.edit')"
-                v-tooltip.bottom="$t('common.actions.edit')"
-                @click="openDetail('edit', selectedDetail)"
-              />
-              <Button
-                class="hidden md:inline-flex"
-                icon="pi pi-trash"
-                size="small"
-                :disabled="!selectedDetail"
-                :aria-label="$t('common.actions.delete')"
-                v-tooltip.bottom="$t('common.actions.delete')"
-                @click="confirmDeleteDetailFor(selectedDetail?._key ?? null)"
-              />
-              <Button
-                class="hidden md:inline-flex"
-                icon="pi pi-clone"
-                size="small"
-                :disabled="!selectedDetail"
-                :aria-label="$t('common.actions.clone')"
-                v-tooltip.bottom="$t('common.actions.clone')"
-                @click="openDetail('clone', selectedDetail)"
-              />
-              <Button
-                class="hidden md:inline-flex"
-                icon="pi pi-dollar"
-                size="small"
-                :disabled="!selectedDetail || selectedDetail.status !== 'Em aberto'"
-                :aria-label="$t('common.actions.receive')"
-                v-tooltip.bottom="$t('common.actions.receive')"
-                @click="receiveDetailFor(selectedDetail?._key ?? null)"
-              />
-            </div>
-          </template>
-        </Toolbar>
-
-        <DataTable
-          v-model:selection="selectedDetail"
-          v-model:context-menu-selection="selectedDetail"
-          :value="form.detail"
-          data-key="_key"
-          selection-mode="single"
-          :context-menu="!isMobile"
-          striped-rows
-          class="p-datatable-sm"
-          :rows="5"
-          @row-contextmenu="onRowContext"
-        >
-          <Column field="description" :header="$t('common.fields.description')">
-            <template #footer>{{ $t('common.records', { count: form.detail.length }) }}</template>
-          </Column>
-          <Column :header="$t('common.fields.amount')" style="width: 9rem" header-class="header-end">
-            <template #body="{ data }">
-              <span class="block text-right">{{
-                formatCurrency(data.amount, data._currency?.currencyCode)
-              }}</span>
-            </template>
-            <template #footer>
-              <span class="block text-right">{{ formatNumber(detailTotal) }}</span>
-            </template>
-          </Column>
-          <Column
-            :header="$t('common.fields.account')"
-            style="width: 12rem"
-            class="max-[534px]:hidden"
-            header-class="max-[534px]:hidden"
+      <section class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="m-0 text-sm font-semibold">{{ $t('ui.dialog.lines') }}</h3>
+          <Button icon="pi pi-plus" :label="$t('ui.dialog.addLine')" size="small" text @click="openDetail('new', null)" />
+        </div>
+        <div class="overflow-hidden rounded-xl border border-line">
+          <DataTable
+            v-model:context-menu-selection="rowMenuTarget"
+            :value="form.detail"
+            data-key="_key"
+            context-menu
+            class="p-datatable-sm"
+            @row-contextmenu="onRowContext"
+            @row-dblclick="(e) => openDetail('edit', e.data)"
           >
-            <template #body="{ data }">{{ data._account?.name ?? '' }}</template>
-          </Column>
-          <Column :header="$t('common.fields.category')" style="width: 12rem">
-            <template #body="{ data }">{{ data._category?.name ?? '' }}</template>
-          </Column>
-          <Column field="status" style="width: 3rem" class="text-center">
-            <template #header>
-              <i
-                class="pi pi-wallet text-lg"
-                :aria-label="$t('incomes.headers.received')"
-                v-tooltip.bottom="$t('incomes.headers.received')"
-              />
+            <Column field="description" :header="$t('common.fields.description')">
+              <template #body="{ data }"><span class="font-medium">{{ data.description }}</span></template>
+              <template #footer>
+                <span class="font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
+              </template>
+            </Column>
+            <Column
+              :header="$t('common.fields.account')"
+              class="text-muted-color max-[534px]:hidden"
+              header-class="max-[534px]:hidden"
+              footer-class="max-[534px]:hidden"
+            >
+              <template #body="{ data }">{{ data._account?.name ?? '' }}</template>
+            </Column>
+            <Column
+              :header="$t('common.fields.category')"
+              class="text-muted-color max-sm:hidden"
+              header-class="max-sm:hidden"
+              footer-class="max-sm:hidden"
+            >
+              <template #body="{ data }">{{ data._category?.name ?? '' }}</template>
+            </Column>
+            <Column :header="$t('common.fields.status')" style="width: 7rem">
+              <template #body="{ data }">
+                <StatusTag
+                  :tone="data.status === 'Recebido' ? 'positive' : 'neutral'"
+                  :label="data.status === 'Recebido' ? $t('ui.status.received') : $t('ui.status.open')"
+                />
+              </template>
+            </Column>
+            <Column :header="$t('common.fields.amount')" style="width: 8rem" header-class="header-end">
+              <template #body="{ data }">
+                <MoneyAmount :value="data.amount" :currency="data._currency?.currencyCode" class="block text-right font-semibold" />
+              </template>
+              <template #footer>
+                <MoneyAmount :value="detailTotal" class="block text-right" />
+              </template>
+            </Column>
+            <Column style="width: 6.5rem">
+              <template #body="{ data }">
+                <RowActions
+                  :actions="[{ icon: 'pi pi-pencil', label: $t('common.actions.edit'), run: () => openDetail('edit', data) }]"
+                  @more="(e) => openRowMenu(e, data)"
+                />
+              </template>
+            </Column>
+            <template #empty>
+              <div class="py-6 text-center text-sm text-muted-color">{{ $t('incomes.form.detailTable.empty') }}</div>
             </template>
-            <template #body="{ data }">
-              <i v-if="data.status === 'Recebido'" class="pi pi-check text-green-600" />
-            </template>
-          </Column>
-          <Column
-            class="md:hidden text-center"
-            header-class="md:hidden"
-            style="width: 3rem"
-          >
-            <template #body="{ data }">
-              <Button
-                icon="pi pi-ellipsis-v"
-                text
-                rounded
-                size="small"
-                :aria-label="$t('incomes.headers.actions')"
-                aria-haspopup="menu"
-                @click.stop="openRowMenu($event, data)"
-              />
-            </template>
-          </Column>
-          <template #empty>
-            <div class="text-center text-sm text-slate-500 py-4">{{ $t('incomes.form.detailTable.empty') }}</div>
-          </template>
-        </DataTable>
-      </div>
+          </DataTable>
+        </div>
+      </section>
     </form>
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 
@@ -317,7 +263,6 @@ import InputText from 'primevue/inputtext';
 import InputNumber from 'primevue/inputnumber';
 import Select from 'primevue/select';
 import Button from 'primevue/button';
-import Toolbar from 'primevue/toolbar';
 import Textarea from 'primevue/textarea';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
@@ -325,6 +270,9 @@ import DatePicker from 'primevue/datepicker';
 import ProgressSpinner from 'primevue/progressspinner';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import StatusTag from '../../components/ui/StatusTag.vue';
+import MoneyAmount from '../../components/ui/MoneyAmount.vue';
+import RowActions from '../../components/ui/RowActions.vue';
 import type { MenuItem } from 'primevue/menuitem';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
@@ -408,7 +356,6 @@ const form = reactive<{
   detail: [],
 });
 
-const selectedDetail = ref<IncomeDetail | null>(null);
 
 type DetailDefaults = { account_id?: string; category_id?: string; currency_id?: string };
 
@@ -431,26 +378,20 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   const row = rowMenuTarget.value;
   if (!row) return [];
   return [
+    { label: t('common.actions.edit'), icon: 'pi pi-pencil', command: () => openDetail('edit', row) },
     {
-      label: t('common.actions.edit'),
-      icon: 'pi pi-pencil',
-      command: () => openDetail('edit', row),
+      label: t('common.actions.receive'),
+      icon: 'pi pi-check-circle',
+      visible: row.status === 'Em aberto',
+      command: () => receiveDetailFor(row._key ?? null),
     },
+    { label: t('common.actions.clone'), icon: 'pi pi-clone', command: () => openDetail('clone', row) },
+    { separator: true },
     {
       label: t('common.actions.delete'),
       icon: 'pi pi-trash',
+      class: 'fc-menu-danger',
       command: () => confirmDeleteDetailFor(row._key ?? null),
-    },
-    {
-      label: t('common.actions.clone'),
-      icon: 'pi pi-clone',
-      command: () => openDetail('clone', row),
-    },
-    {
-      label: t('common.actions.receive'),
-      icon: 'pi pi-dollar',
-      visible: row.status === 'Em aberto',
-      command: () => receiveDetailFor(row._key ?? null),
     },
   ];
 });
@@ -494,7 +435,6 @@ watch(
   async ([visible, mode, id]) => {
     if (!visible) return;
     submitted.value = false;
-    selectedDetail.value = null;
     loading.value = true;
     try {
       const [cur, acc, cat] = await Promise.all([
@@ -625,7 +565,6 @@ function onDetailSubmit(detail: IncomeDetail, mode: Mode, originalKey: string | 
     }
   }
   form.detail.sort(compareDetails);
-  selectedDetail.value = null;
   recomputeTotals();
 }
 
@@ -639,11 +578,11 @@ function confirmDeleteDetailFor(key: string | null) {
     message: t('incomes.form.detailConfirm.deleteMessage'),
     header: t('incomes.form.detailConfirm.deleteHeader'),
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    icon: 'pi pi-trash',
+    acceptProps: { label: t('common.actions.delete'), severity: 'danger' },
     accept: () => {
       const idx = form.detail.findIndex((d) => d._key === key);
       if (idx >= 0) form.detail.splice(idx, 1);
-      selectedDetail.value = null;
       recomputeTotals();
     },
   });
@@ -655,7 +594,6 @@ function receiveDetailFor(key: string | null) {
   if (idx >= 0) {
     form.detail[idx] = { ...form.detail[idx], status: 'Recebido' };
   }
-  selectedDetail.value = null;
   recomputeTotals();
 }
 

@@ -1,5 +1,5 @@
 # Build the Vue frontend in a separate stage so prod images don't depend
-# on a host-built web/dist (Portainer just clones + composes).
+# on a host-built web/dist (the server just clones + composes).
 FROM node:20 AS web-builder
 WORKDIR /web
 COPY web/package.json web/.npmrc ./

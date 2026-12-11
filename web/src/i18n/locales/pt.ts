@@ -1,13 +1,10 @@
 export default {
   common: {
     actions: {
-      add: 'Adicionar',
       edit: 'Editar',
       delete: 'Excluir',
       clone: 'Clonar',
       cancel: 'Cancelar',
-      confirm: 'Confirmar',
-      filter: 'Filtrar',
       generate: 'Gerar',
       activate: 'Ativar',
       deactivate: 'Inativar',
@@ -38,9 +35,6 @@ export default {
       requiredField: 'O campo {field} é obrigatório.',
       minLength: 'O campo {field} deve possuir no mínimo {min} caracteres.',
       maxLength: 'O campo {field} deve possuir no máximo {max} caracteres.',
-      minValue: 'O campo {field} deve ser no mínimo {min}.',
-      maxValue: 'O campo {field} deve ser no máximo {max}.',
-      positive: 'O campo {field} deve ser maior que zero.',
     },
     records: '{count} registros',
     placeholders: {
@@ -50,7 +44,6 @@ export default {
 
   navbar: {
     brand: 'Finance Control',
-    logout: 'Sair',
     settings: 'Configurações',
     items: {
       home: 'Home',
@@ -68,53 +61,11 @@ export default {
   },
 
   login: {
-    welcome: 'Bem-vindo!',
-    googleSignIn: 'Entrar com Google',
     failed: 'Falha no login',
   },
 
-  home: {
-    forecasts: 'Previsões - Todos os lançamentos',
-    cashbox: 'Caixa - Lançamentos realizados',
-    filter: 'Filtrar',
-    navigation: {
-      beginYear: 'Ir para o início do ano',
-      prevMonth: 'Ir para o mês anterior',
-      currentMonth: 'Ir para o mês atual',
-      nextMonth: 'Ir para o próximo mês',
-      endYear: 'Ir para o fim do ano',
-      beginYearLabel: '<<',
-      prevMonthLabel: '-1 Mês',
-      currentMonthLabel: 'Atual',
-      nextMonthLabel: '+1 Mês',
-      endYearLabel: '>>',
-    },
-    totals: {
-      title: 'Totais',
-      previousBalance: '(+) Saldo anterior:',
-      incomes: '(+) Receitas:',
-      expenses: '(-) Despesas:',
-      partialBalance: '(=) Saldo período:',
-      loans: '(+) Empréstimos:',
-      finalBalance: '(=) Saldo final:',
-    },
-    accountsBox: {
-      title: 'Contas',
-      empty: 'Nenhuma conta encontrada.',
-    },
-    categoryBox: {
-      incomes: 'Receitas',
-      expenses: 'Despesas',
-      empty: 'Nenhum lançamento no período.',
-      viewList: 'Visualizar como lista',
-      viewChart: 'Visualizar como gráfico',
-      others: 'Outros',
-    },
-  },
-
   expenses: {
-    title: 'Cadastro de despesas',
-    balanceLabel: 'Saldo:',
+    title: 'Despesas',
     table: {
       empty: 'Nenhuma despesa encontrada.',
     },
@@ -124,18 +75,7 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       category: 'Categoria',
-      paid: 'Pago',
       paidAmount: 'Valor pago',
-      scheduled: 'Agendado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      pay: 'Pagar',
-      generate: 'Gerar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -193,8 +133,7 @@ export default {
   },
 
   incomes: {
-    title: 'Cadastro de receitas',
-    balanceLabel: 'Saldo:',
+    title: 'Receitas',
     table: {
       empty: 'Nenhuma receita encontrada.',
     },
@@ -204,18 +143,7 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       category: 'Categoria',
-      received: 'Recebido',
       receivedAmount: 'Valor receb.',
-      scheduled: 'Agendado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      receive: 'Receber',
-      generate: 'Gerar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -241,7 +169,6 @@ export default {
       addTitle: 'Adicionar receita',
       editTitle: 'Editar receita',
       cloneTitle: 'Clonar receita',
-      scheduledReceipt: 'Recebimento agendado',
       detailTable: {
         empty: 'Nenhum detalhe adicionado.',
       },
@@ -273,8 +200,7 @@ export default {
   },
 
   transfers: {
-    title: 'Cadastro de transferências',
-    balanceLabel: 'Saldo:',
+    title: 'Transferências',
     table: {
       empty: 'Nenhuma transferência encontrada.',
     },
@@ -283,12 +209,6 @@ export default {
       amount: 'Valor',
       origin: 'Conta Origem',
       target: 'Conta Destino',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -314,13 +234,9 @@ export default {
   },
 
   loans: {
-    title: 'Cadastro de empréstimos',
-    balanceLabel: 'Saldo:',
+    title: 'Empréstimos',
     table: {
       empty: 'Nenhum empréstimo encontrado.',
-    },
-    options: {
-      listSettled: 'Listar empréstimos quitados?',
     },
     headers: {
       description: 'Descrição',
@@ -329,15 +245,6 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       type: 'Tipo',
-      settled: 'Quitado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      settle: 'Quitar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -374,27 +281,14 @@ export default {
   },
 
   accounts: {
-    title: 'Cadastro de contas',
+    title: 'Contas',
     table: {
       empty: 'Nenhuma conta encontrada.',
-    },
-    options: {
-      listInactive: 'Listar contas inativas?',
     },
     headers: {
       name: 'Nome',
       initialBalance: 'Saldo inicial',
       order: 'Ordem',
-      active: 'Ativa?',
-      actions: 'Ações',
-    },
-    activeLabel: 'Ativa',
-    inactiveLabel: 'Inativa',
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      activate: 'Ativar',
-      deactivate: 'Inativar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -425,26 +319,13 @@ export default {
   },
 
   categories: {
-    title: 'Cadastro de categorias',
+    title: 'Categorias',
     table: {
       empty: 'Nenhuma categoria encontrada.',
-    },
-    options: {
-      listInactive: 'Listar categorias inativas?',
     },
     headers: {
       description: 'Descrição',
       type: 'Tipo',
-      active: 'Ativa?',
-      actions: 'Ações',
-    },
-    activeLabel: 'Ativa',
-    inactiveLabel: 'Inativa',
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      activate: 'Ativar',
-      deactivate: 'Inativar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -480,7 +361,7 @@ export default {
     sections: {
       theme: 'Tema',
       locale: 'Idioma e formato',
-      pagination: 'Paginação',
+      tables: 'Tabelas',
     },
     theme: {
       appearance: 'Aparência',
@@ -498,7 +379,6 @@ export default {
       formatLocaleHint: 'Afeta como datas, números e moedas são exibidos.',
       autoOption: 'Automático (navegador)',
       customOption: 'Personalizado…',
-      customLabel: 'Locale personalizado (BCP-47)',
       customPlaceholder: 'ex.: pt-BR',
       languageOptions: {
         en: 'English',
@@ -524,6 +404,15 @@ export default {
       pageSize: 'Linhas por página',
       pageSizeHint: 'Número de linhas exibidas por página nas listas.',
     },
+    density: {
+      label: 'Densidade das linhas',
+      hint: 'Compacto mostra mais linhas na tela; confortável dá mais espaço a cada linha.',
+      options: {
+        comfortable: 'Confortável',
+        standard: 'Padrão',
+        compact: 'Compacto',
+      },
+    },
   },
 
   enums: {
@@ -546,6 +435,99 @@ export default {
     categoryType: {
       Despesa: 'Despesa',
       Receita: 'Receita',
+    },
+  },
+
+  ui: {
+    actions: {
+      save: 'Salvar',
+    },
+    dialog: {
+      lines: 'Detalhamento',
+      addLine: 'Adicionar item',
+    },
+    nav: {
+      more: 'Mais',
+      transfersShort: 'Transf.',
+      manage: 'Cadastros',
+      collapse: 'Recolher menu',
+      expand: 'Expandir menu',
+      account: 'Conta',
+    },
+    period: {
+      today: 'Hoje',
+      previous: 'Mês anterior',
+      next: 'Próximo mês',
+      choose: 'Escolher período',
+      presets: 'Atalhos',
+      thisMonth: 'Este mês',
+      lastMonth: 'Mês passado',
+      january: 'Janeiro',
+      december: 'Dezembro',
+      wholeYear: 'Ano inteiro',
+      custom: 'Período personalizado',
+      apply: 'Aplicar',
+    },
+    status: {
+      open: 'Em aberto',
+      late: 'Atrasado',
+      paid: 'Pago',
+      received: 'Recebido',
+      settled: 'Quitado',
+      active: 'Ativo',
+      inactive: 'Inativo',
+      scheduled: 'Débito automático',
+    },
+    list: {
+      entries: '{count} lançamentos',
+      total: 'Total',
+      balance: 'Saldo do período',
+      noResults: 'Nada corresponde à sua busca.',
+      moreActions: 'Mais ações',
+      showSettled: 'Mostrar quitados',
+      showInactive: 'Mostrar inativos',
+      from: 'De',
+    },
+    new: {
+      expense: 'Nova despesa',
+      income: 'Nova receita',
+      transfer: 'Nova transferência',
+      loan: 'Novo empréstimo',
+      category: 'Nova categoria',
+      account: 'Nova conta',
+    },
+    home: {
+      title: 'Visão geral',
+      forecast: 'Previsto',
+      actual: 'Realizado',
+      forecastHint: 'Todos os lançamentos do período, pagos ou não.',
+      actualHint: 'Somente lançamentos efetivamente pagos ou recebidos.',
+      income: 'Receitas',
+      expenses: 'Despesas',
+      periodBalance: 'Saldo do período',
+      finalBalance: 'Saldo final',
+      previousBalance: 'Saldo anterior',
+      loans: 'Empréstimos',
+      expensesByCategory: 'Despesas por categoria',
+      incomeByCategory: 'Receitas por categoria',
+      accounts: 'Contas',
+      noAccounts: 'Nenhuma conta ativa ainda.',
+      noData: 'Nenhum lançamento no período.',
+      showAll: 'Ver todas ({count})',
+      showLess: 'Ver menos',
+      ofIncome: '{pct}% das receitas',
+      totals: 'Totais',
+    },
+    login: {
+      title: 'Entrar',
+      subtitle: 'Use sua conta Google para continuar.',
+      continueGoogle: 'Continuar com Google',
+      tagline: 'Seu dinheiro, claramente organizado.',
+      description: 'Despesas, receitas, transferências e empréstimos de todas as suas contas e moedas, em um só lugar.',
+      secure: 'Login seguro. Nunca vemos sua senha do Google.',
+    },
+    logoff: {
+      signingOut: 'Saindo…',
     },
   },
 

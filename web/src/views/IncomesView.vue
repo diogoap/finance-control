@@ -1,244 +1,159 @@
 <template>
-  <div class="container mx-auto px-4 py-6">
-    <div class="flex items-center justify-between mb-4 gap-4">
-      <h1 class="text-xl font-semibold">{{ $t('incomes.title') }}</h1>
-      <div class="flex items-baseline gap-2">
-        <span class="text-sm text-slate-500">{{ $t('incomes.balanceLabel') }}</span>
-        <span :class="['font-semibold', balanceClass]">{{ formatNumber(balance) }}</span>
+  <div>
+    <PageHeader
+      :title="$t('incomes.title')"
+      :primary-label="$t('ui.new.income')"
+      @primary="openIncome('new', null)"
+    >
+      <template #summary>
+        <span>{{ $t('ui.list.balance') }}</span>
+        <MoneyAmount :value="balance" tone="auto" class="font-semibold" />
+      </template>
+      <template #actions>
+        <Button
+          icon="pi pi-calendar-plus"
+          :label="isMobile ? undefined : $t('incomes.generator.title')"
+          severity="secondary"
+          outlined
+          :aria-label="$t('incomes.generator.title')"
+          @click="generatorVisible = true"
+        />
+      </template>
+    </PageHeader>
+
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <PeriodSwitcher />
+      <div class="w-full sm:w-64 lg:w-72">
+        <ToolbarSearch v-model="searchTerm" :placeholder="$t('incomes.searchPlaceholder')" />
       </div>
     </div>
 
-    <Toolbar class="mb-4">
-      <template #start>
-        <div class="flex gap-2 flex-wrap">
-          <Button
-            icon="pi pi-plus"
-            severity="primary"
-            size="small"
-            :aria-label="$t('incomes.tooltips.add')"
-            v-tooltip.bottom="$t('incomes.tooltips.add')"
-            @click="openIncome('new', null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-pencil"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('incomes.tooltips.edit')"
-            v-tooltip.bottom="$t('incomes.tooltips.edit')"
-            @click="openIncome('edit', selected?._id ?? null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-trash"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('incomes.tooltips.delete')"
-            v-tooltip.bottom="$t('incomes.tooltips.delete')"
-            @click="selected && confirmDeleteFor(selected._id)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-clone"
-            severity="primary"
-            size="small"
-            :disabled="!selected"
-            :aria-label="$t('incomes.tooltips.clone')"
-            v-tooltip.bottom="$t('incomes.tooltips.clone')"
-            @click="openIncome('clone', selected?._id ?? null)"
-          />
-          <Button
-            class="hidden md:inline-flex"
-            icon="pi pi-dollar"
-            severity="primary"
-            size="small"
-            :disabled="!selected || selected.status !== 'Em aberto'"
-            :aria-label="$t('incomes.tooltips.receive')"
-            v-tooltip.bottom="$t('incomes.tooltips.receive')"
-            @click="selected && confirmReceiveFor(selected._id)"
-          />
-          <Button
-            icon="pi pi-cog"
-            severity="primary"
-            size="small"
-            :aria-label="$t('incomes.tooltips.generate')"
-            v-tooltip.bottom="$t('incomes.tooltips.generate')"
-            @click="generatorVisible = true"
-          />
-          <ToolbarSearch
-            v-model="searchTerm"
-            :placeholder="$t('incomes.searchPlaceholder')"
-          />
-        </div>
-      </template>
-
-      <template #center>
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.beginYear')"
-            :label="$t('home.navigation.beginYearLabel')"
-            @click="navigate('beginYear')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.prevMonth')"
-            :label="$t('home.navigation.prevMonthLabel')"
-            @click="navigate('prev')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.currentMonth')"
-            :label="$t('home.navigation.currentMonthLabel')"
-            @click="navigate('actual')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.nextMonth')"
-            :label="$t('home.navigation.nextMonthLabel')"
-            @click="navigate('next')"
-          />
-          <Button
-            size="small"
-            severity="success"
-            v-tooltip.bottom="$t('home.navigation.endYear')"
-            :label="$t('home.navigation.endYearLabel')"
-            @click="navigate('endYear')"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="hidden md:flex flex-wrap items-center gap-2">
-          <DatePicker
-            v-model="dueDateBegin"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <DatePicker
-            v-model="dueDateEnd"
-            date-format="dd/mm/yy"
-            show-icon
-            input-class="!w-32"
-          />
-          <Button :label="$t('home.filter')" size="small" severity="secondary" @click="fetchAll" />
-        </div>
-      </template>
-    </Toolbar>
-
-    <DataTable
-      v-model:selection="selected"
-      v-model:context-menu-selection="selected"
-      :value="filteredRows"
-      :loading="loading"
-      data-key="_id"
-      selection-mode="single"
-      :context-menu="!isMobile"
-      removable-sort
-      striped-rows
-      :paginator="filteredRows.length > pageSize"
-      :rows="pageSize"
-      :row-class="rowClass"
-      class="p-datatable-sm"
-      @row-contextmenu="onRowContext"
-    >
-      <Column field="dueDate" :header="$t('incomes.headers.dueDate')" sortable style="width: 6rem" class="text-center">
-        <template #body="{ data }">{{ formatShortDate(data.dueDate) }}</template>
-      </Column>
-      <Column field="description" :header="$t('incomes.headers.description')" sortable>
-        <template #footer>{{ $t('common.records', { count: filteredRows.length }) }}</template>
-      </Column>
-      <Column
-        field="amount"
-        :header="$t('incomes.headers.amount')"
-        sortable
-        style="width: 7rem"
-        header-class="header-end"
+    <!-- Tablet / desktop: table -->
+    <div v-if="!isMobile" class="fc-card overflow-hidden">
+      <DataTable
+        v-model:context-menu-selection="rowMenuTarget"
+        :value="filteredRows"
+        :loading="loading"
+        data-key="_id"
+        context-menu
+        removable-sort
+        :paginator="filteredRows.length > pageSize"
+        :rows="pageSize"
+        @row-contextmenu="onRowContext"
+        @row-dblclick="(e) => openIncome('edit', e.data._id)"
       >
-        <template #body="{ data }">
-          <span class="block text-right">{{
-            formatCurrency(data.amount, data._currencyCodes)
-          }}</span>
+        <Column field="dueDate" :header="$t('incomes.headers.dueDate')" sortable style="width: 7rem">
+          <template #body="{ data }">
+            <span class="tabular-nums text-muted-color">{{ formatShortDate(data.dueDate) }}</span>
+          </template>
+        </Column>
+        <Column field="description" :header="$t('incomes.headers.description')" sortable>
+          <template #body="{ data }">
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="truncate font-medium">{{ data.description }}</span>
+            </span>
+          </template>
+          <template #footer>
+            <span class="font-medium text-muted-color">{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+          </template>
+        </Column>
+        <Column
+          field="_categoryNames"
+          :header="$t('incomes.headers.category')"
+          sortable
+          class="hidden text-muted-color lg:table-cell"
+          header-class="hidden lg:table-cell"
+          footer-class="hidden lg:table-cell"
+        />
+        <Column
+          field="_accountNames"
+          :header="$t('incomes.headers.account')"
+          sortable
+          class="hidden text-muted-color xl:table-cell"
+          header-class="hidden xl:table-cell"
+          footer-class="hidden xl:table-cell"
+        />
+        <Column field="status" :header="$t('common.fields.status')" sortable style="width: 8rem">
+          <template #body="{ data }">
+            <StatusTag v-bind="statusOf(data)" />
+          </template>
+        </Column>
+        <Column
+          field="amount"
+          :header="$t('incomes.headers.amount')"
+          sortable
+          header-class="header-end"
+          style="width: 9rem"
+        >
+          <template #body="{ data }">
+            <MoneyAmount :value="data.amount" :currency="data._currencyCodes" class="block text-right font-semibold" />
+          </template>
+          <template #footer>
+            <MoneyAmount :value="amountTotal" class="block text-right" />
+          </template>
+        </Column>
+        <Column
+          field="amountReceived"
+          :header="$t('incomes.headers.receivedAmount')"
+          sortable
+          style="width: 9rem"
+          class="hidden xl:table-cell"
+          header-class="header-end hidden xl:table-cell"
+          footer-class="hidden xl:table-cell"
+        >
+          <template #body="{ data }">
+            <MoneyAmount :value="data.amountReceived" :currency="data._currencyCodes" tone="muted" class="block text-right" />
+          </template>
+          <template #footer>
+            <MoneyAmount :value="amountReceivedTotal" class="block text-right" />
+          </template>
+        </Column>
+        <Column style="width: 7.5rem">
+          <template #body="{ data }">
+            <RowActions :actions="quickActions(data)" @more="(e) => openRowMenu(e, data)" />
+          </template>
+        </Column>
+        <template #empty>
+          <EmptyState :title="emptyTitle" icon="pi pi-wallet" />
         </template>
-        <template #footer>
-          <span class="block text-right">{{ formatNumber(amountTotal) }}</span>
+      </DataTable>
+    </div>
+
+    <!-- Phone: cards -->
+    <template v-else>
+      <div class="mb-2 flex items-center justify-between px-1 text-[13px] text-muted-color">
+        <span>{{ $t('ui.list.entries', { count: filteredRows.length }) }}</span>
+        <span class="flex items-center gap-1.5">
+          {{ $t('ui.list.total') }}
+          <MoneyAmount :value="amountTotal" class="font-semibold text-color" />
+        </span>
+      </div>
+      <div class="fc-card divide-y divide-line-subtle overflow-hidden">
+        <template v-if="loading && rows.length === 0">
+          <div v-for="n in 5" :key="n" class="flex items-center gap-3 px-4 py-3">
+            <Skeleton shape="square" size="2.75rem" border-radius="12px" />
+            <div class="flex-1"><Skeleton width="60%" class="mb-2" /><Skeleton width="40%" /></div>
+          </div>
         </template>
-      </Column>
-      <Column
-        field="_accountNames"
-        :header="$t('incomes.headers.account')"
-        sortable
-        style="width: 12rem"
-        class="hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      />
-      <Column
-        field="_categoryNames"
-        :header="$t('incomes.headers.category')"
-        sortable
-        style="width: 15rem"
-        class="hidden md:table-cell"
-        header-class="hidden md:table-cell"
-      />
-      <Column field="status" sortable style="width: 3rem" class="text-center">
-        <template #header>
-          <i
-            class="pi pi-wallet text-lg"
-            :aria-label="$t('incomes.headers.received')"
-            v-tooltip.bottom="$t('incomes.headers.received')"
-          />
-        </template>
-        <template #body="{ data }">
-          <i v-if="data.status === 'Recebido'" class="pi pi-check text-green-600" />
-        </template>
-      </Column>
-      <Column
-        field="amountReceived"
-        :header="$t('incomes.headers.receivedAmount')"
-        sortable
-        style="width: 10rem"
-        class="hidden md:table-cell"
-        header-class="header-end hidden md:table-cell"
-        footer-class="hidden md:table-cell"
-      >
-        <template #body="{ data }">
-          <span class="block text-right">{{
-            formatCurrency(data.amountReceived, data._currencyCodes)
-          }}</span>
-        </template>
-        <template #footer>
-          <span class="block text-right">{{ formatNumber(amountReceivedTotal) }}</span>
-        </template>
-      </Column>
-      <Column
-        class="md:hidden text-center"
-        header-class="md:hidden"
-        style="width: 3rem"
-      >
-        <template #body="{ data }">
-          <Button
-            icon="pi pi-ellipsis-v"
-            text
-            rounded
-            size="small"
-            :aria-label="$t('incomes.headers.actions')"
-            aria-haspopup="menu"
-            @click.stop="openRowMenu($event, data)"
-          />
-        </template>
-      </Column>
-      <template #empty>{{ $t('incomes.table.empty') }}</template>
-    </DataTable>
+        <ListCard
+          v-for="row in filteredRows"
+          v-else
+          :key="row._id"
+          :title="row.description"
+          :meta="metaOf(row)"
+          @open="openIncome('edit', row._id)"
+          @more="(e) => openRowMenu(e, row)"
+        >
+          <template #leading><DateBadge :date="row.dueDate" /></template>
+          <template #amount><MoneyAmount :value="row.amount" :currency="row._currencyCodes" /></template>
+          <template #status><StatusTag v-bind="statusOf(row)" /></template>
+        </ListCard>
+        <EmptyState v-if="!loading && filteredRows.length === 0" :title="emptyTitle" icon="pi pi-wallet" />
+      </div>
+    </template>
 
     <Menu ref="rowMenu" :model="rowMenuItems" :popup="true" append-to="body" />
-    <ContextMenu v-if="!isMobile" ref="ctxMenu" :model="rowMenuItems" append-to="body" />
+    <ContextMenu ref="ctxMenu" :model="rowMenuItems" append-to="body" />
 
     <IncomeFormDialog
       :visible="incomeDialog.visible"
@@ -260,38 +175,33 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
 import Button from 'primevue/button';
-import ToolbarSearch from '../components/ToolbarSearch.vue';
-import Toolbar from 'primevue/toolbar';
-import DatePicker from 'primevue/datepicker';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import Skeleton from 'primevue/skeleton';
 import type { MenuItem } from 'primevue/menuitem';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
-import {
-  useIncomes,
-  type Income,
-  type IncomeFormPayload,
-} from '../composables/useIncomes';
+import ToolbarSearch from '../components/ToolbarSearch.vue';
+import PageHeader from '../components/ui/PageHeader.vue';
+import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';
+import MoneyAmount from '../components/ui/MoneyAmount.vue';
+import StatusTag from '../components/ui/StatusTag.vue';
+import RowActions, { type RowAction } from '../components/ui/RowActions.vue';
+import ListCard from '../components/ui/ListCard.vue';
+import DateBadge from '../components/ui/DateBadge.vue';
+import EmptyState from '../components/ui/EmptyState.vue';
+import { useIncomes, type Income, type IncomeFormPayload } from '../composables/useIncomes';
 import { useIsMobile } from '../composables/useIsMobile';
+import { usePeriod } from '../composables/usePeriod';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
-import {
-  formatCurrency,
-  formatNumber,
-  formatShortDate,
-  getActualMonth,
-  getBeginOfYear,
-  getEndOfYear,
-  getNextMonth,
-  getPreviousMonth,
-  isLatePayment,
-} from '../lib/dateUtils';
+import { formatShortDate } from '../lib/dateUtils';
+import { entryStatus } from '../lib/statusTags';
 import IncomeFormDialog from './incomes/IncomeFormDialog.vue';
 import GeneratorFormDialog from './incomes/GeneratorFormDialog.vue';
 
@@ -299,15 +209,11 @@ const toast = useToast();
 const confirm = useConfirm();
 const { t } = useI18n();
 const { isMobile } = useIsMobile();
+const { begin, end } = usePeriod();
 
-const { rows, loading, selected, balance, fetchAll: fetchIncomes, create, update, remove, receive } =
-  useIncomes();
+const { rows, loading, balance, fetchAll: fetchIncomes, create, update, remove, receive } = useIncomes();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
-
-const { begin: initialBegin, end: initialEnd } = getActualMonth();
-const dueDateBegin = ref<Date | null>(initialBegin);
-const dueDateEnd = ref<Date | null>(initialEnd);
 
 const generatorVisible = ref(false);
 
@@ -324,78 +230,58 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   const row = rowMenuTarget.value;
   if (!row) return [];
   return [
+    { label: t('incomes.menu.edit'), icon: 'pi pi-pencil', command: () => openIncome('edit', row._id) },
     {
-      label: t('incomes.menu.edit'),
-      icon: 'pi pi-pencil',
-      command: () => openIncome('edit', row._id),
+      label: t('incomes.menu.receive'),
+      icon: 'pi pi-check-circle',
+      visible: row.status === 'Em aberto',
+      command: () => confirmReceiveFor(row._id),
     },
+    { label: t('incomes.menu.clone'), icon: 'pi pi-clone', command: () => openIncome('clone', row._id) },
+    { separator: true },
     {
       label: t('incomes.menu.delete'),
       icon: 'pi pi-trash',
+      class: 'fc-menu-danger',
       command: () => confirmDeleteFor(row._id),
-    },
-    {
-      label: t('incomes.menu.clone'),
-      icon: 'pi pi-clone',
-      command: () => openIncome('clone', row._id),
-    },
-    {
-      label: t('incomes.menu.receive'),
-      icon: 'pi pi-dollar',
-      visible: row.status === 'Em aberto',
-      command: () => confirmReceiveFor(row._id),
     },
   ];
 });
 
 const amountTotal = computed(() => filteredRows.value.reduce((acc, r) => acc + (r.amount ?? 0), 0));
-const amountReceivedTotal = computed(() =>
-  filteredRows.value.reduce((acc, r) => acc + (r.amountReceived ?? 0), 0),
-);
-const balanceClass = computed(() => {
-  if (balance.value < 0) return 'text-red-600';
-  if (balance.value === 0) return 'text-slate-500';
-  return 'text-green-600';
-});
+const amountReceivedTotal = computed(() => filteredRows.value.reduce((acc, r) => acc + (r.amountReceived ?? 0), 0));
+
+const emptyTitle = computed(() => (searchTerm.value ? t('ui.list.noResults') : t('incomes.table.empty')));
 
 onMounted(fetchAll);
+watch([begin, end], fetchAll);
 
 async function fetchAll() {
-  if (!dueDateBegin.value || !dueDateEnd.value) return;
   try {
-    await fetchIncomes(dueDateBegin.value, dueDateEnd.value);
+    await fetchIncomes(begin.value, end.value);
   } catch (err) {
     onLoadError(extractStatus(err));
   }
 }
 
-function rowClass(data: Income): string {
-  return isLatePayment(data.status === 'Em aberto', data.dueDate) ? 'late-payment' : '';
+function statusOf(row: Income) {
+  return entryStatus(t, 'income', row);
 }
 
-function navigate(target: 'beginYear' | 'prev' | 'actual' | 'next' | 'endYear') {
-  const base = dueDateBegin.value ?? new Date();
-  let range;
-  switch (target) {
-    case 'beginYear':
-      range = getBeginOfYear(base);
-      break;
-    case 'prev':
-      range = getPreviousMonth(base);
-      break;
-    case 'actual':
-      range = getActualMonth();
-      break;
-    case 'next':
-      range = getNextMonth(base);
-      break;
-    case 'endYear':
-      range = getEndOfYear(base);
-      break;
-  }
-  dueDateBegin.value = range.begin;
-  dueDateEnd.value = range.end;
-  fetchAll();
+function metaOf(row: Income): string {
+  return [row._categoryNames, row._accountNames].filter(Boolean).join(' · ');
+}
+
+function quickActions(row: Income): RowAction[] {
+  return [
+    {
+      icon: 'pi pi-check-circle',
+      label: t('incomes.menu.receive'),
+      visible: row.status === 'Em aberto',
+      run: () => confirmReceiveFor(row._id),
+    },
+    { icon: 'pi pi-pencil', label: t('incomes.menu.edit'), run: () => openIncome('edit', row._id) },
+  ];
 }
 
 function openIncome(mode: 'new' | 'edit' | 'clone', id: string | null) {
@@ -419,26 +305,15 @@ function closeIncomeDialog() {
   incomeDialog.visible = false;
 }
 
-async function onIncomeSubmit(
-  payload: IncomeFormPayload,
-  mode: 'new' | 'edit' | 'clone',
-) {
+async function onIncomeSubmit(payload: IncomeFormPayload, mode: 'new' | 'edit' | 'clone') {
   closeIncomeDialog();
   try {
     if (mode === 'edit') {
       await update(payload);
-      toast.add({
-        severity: 'success',
-        summary: t('incomes.success.edited'),
-        life: 4000,
-      });
+      toast.add({ severity: 'success', summary: t('incomes.success.edited'), life: 4000 });
     } else {
       await create(payload);
-      toast.add({
-        severity: 'success',
-        summary: t('incomes.success.added'),
-        life: 4000,
-      });
+      toast.add({ severity: 'success', summary: t('incomes.success.added'), life: 4000 });
     }
     await fetchAll();
   } catch (err) {
@@ -448,11 +323,7 @@ async function onIncomeSubmit(
 
 function onGeneratorSubmit() {
   generatorVisible.value = false;
-  toast.add({
-    severity: 'success',
-    summary: t('incomes.success.generated'),
-    life: 4000,
-  });
+  toast.add({ severity: 'success', summary: t('incomes.success.generated'), life: 4000 });
   fetchAll();
 }
 
@@ -460,16 +331,13 @@ function confirmDeleteFor(id: string) {
   confirm.require({
     message: t('incomes.confirm.deleteMessage'),
     header: t('incomes.confirm.deleteHeader'),
+    icon: 'pi pi-trash',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: t('common.actions.delete'), severity: 'danger' },
     accept: async () => {
       try {
         await remove(id);
-        toast.add({
-          severity: 'success',
-          summary: t('incomes.success.deleted'),
-          life: 4000,
-        });
+        toast.add({ severity: 'success', summary: t('incomes.success.deleted'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
@@ -482,16 +350,13 @@ function confirmReceiveFor(id: string) {
   confirm.require({
     message: t('incomes.confirm.receiveMessage'),
     header: t('incomes.confirm.receiveHeader'),
+    icon: 'pi pi-check-circle',
     rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
-    acceptProps: { label: t('common.actions.confirm') },
+    acceptProps: { label: t('common.actions.receive') },
     accept: async () => {
       try {
         await receive(id);
-        toast.add({
-          severity: 'success',
-          summary: t('incomes.success.received'),
-          life: 4000,
-        });
+        toast.add({ severity: 'success', summary: t('incomes.success.received'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
@@ -501,19 +366,11 @@ function confirmReceiveFor(id: string) {
 }
 
 function onLoadError(status: number | string) {
-  toast.add({
-    severity: 'error',
-    summary: t('common.errors.loadingFailed', { status }),
-    life: 6000,
-  });
+  toast.add({ severity: 'error', summary: t('common.errors.loadingFailed', { status }), life: 6000 });
 }
 
 function onSaveError(status: number | string) {
-  toast.add({
-    severity: 'error',
-    summary: t('common.errors.savingFailed', { status }),
-    life: 6000,
-  });
+  toast.add({ severity: 'error', summary: t('common.errors.savingFailed', { status }), life: 6000 });
 }
 
 function extractStatus(err: unknown): number | string {
@@ -524,9 +381,3 @@ function extractStatus(err: unknown): number | string {
   return 'erro';
 }
 </script>
-
-<style>
-.late-payment td {
-  color: #b91c1c;
-}
-</style>

@@ -27,7 +27,7 @@
           autocomplete="off"
           maxlength="100"
         />
-        <small v-if="submitted && errors.description" class="text-red-600">{{
+        <small v-if="submitted && errors.description" class="text-negative">{{
           errors.description
         }}</small>
       </div>
@@ -44,7 +44,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.fields.currency')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -59,7 +59,7 @@
             :locale="numberLocale"
             input-class="text-right"
           />
-          <small v-if="submitted && errors.amount" class="text-red-600">{{ errors.amount }}</small>
+          <small v-if="submitted && errors.amount" class="text-negative">{{ errors.amount }}</small>
         </div>
       </div>
 
@@ -74,7 +74,7 @@
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.account_id" class="text-red-600">{{
+        <small v-if="submitted && errors.account_id" class="text-negative">{{
           errors.account_id
         }}</small>
       </div>
@@ -90,7 +90,7 @@
           :invalid="submitted && !!errors.category_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.category_id" class="text-red-600">{{
+        <small v-if="submitted && errors.category_id" class="text-negative">{{
           errors.category_id
         }}</small>
       </div>
@@ -106,13 +106,13 @@
           :invalid="submitted && !!errors.status"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.status" class="text-red-600">{{ errors.status }}</small>
+        <small v-if="submitted && errors.status" class="text-negative">{{ errors.status }}</small>
       </div>
     </form>
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>

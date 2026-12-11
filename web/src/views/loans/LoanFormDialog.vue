@@ -26,7 +26,7 @@
           autofocus
           autocomplete="off"
         />
-        <small v-if="submitted && errors.description" class="text-red-600">{{
+        <small v-if="submitted && errors.description" class="text-negative">{{
           errors.description
         }}</small>
       </div>
@@ -41,7 +41,7 @@
             show-icon
             :invalid="submitted && !!errors.transactionDate"
           />
-          <small v-if="submitted && errors.transactionDate" class="text-red-600">{{
+          <small v-if="submitted && errors.transactionDate" class="text-negative">{{
             errors.transactionDate
           }}</small>
         </div>
@@ -56,7 +56,7 @@
             :min-date="form.transactionDate ?? undefined"
             :invalid="submitted && !!errors.dueDate"
           />
-          <small v-if="submitted && errors.dueDate" class="text-red-600">{{ errors.dueDate }}</small>
+          <small v-if="submitted && errors.dueDate" class="text-negative">{{ errors.dueDate }}</small>
         </div>
       </div>
 
@@ -72,7 +72,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -88,7 +88,7 @@
             :invalid="submitted && !!errors.amount"
             input-class="w-full"
           />
-          <small v-if="submitted && errors.amount" class="text-red-600">{{ errors.amount }}</small>
+          <small v-if="submitted && errors.amount" class="text-negative">{{ errors.amount }}</small>
         </div>
       </div>
 
@@ -104,7 +104,7 @@
             :invalid="submitted && !!errors.type"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.type" class="text-red-600">{{ errors.type }}</small>
+          <small v-if="submitted && errors.type" class="text-negative">{{ errors.type }}</small>
         </div>
 
         <div class="flex flex-col gap-1 flex-1">
@@ -118,7 +118,7 @@
             :invalid="submitted && !!errors.status"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.status" class="text-red-600">{{ errors.status }}</small>
+          <small v-if="submitted && errors.status" class="text-negative">{{ errors.status }}</small>
         </div>
       </div>
 
@@ -133,7 +133,7 @@
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.account_id" class="text-red-600">{{
+        <small v-if="submitted && errors.account_id" class="text-negative">{{
           errors.account_id
         }}</small>
       </div>
@@ -146,7 +146,7 @@
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>

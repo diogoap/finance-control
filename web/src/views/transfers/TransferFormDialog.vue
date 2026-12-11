@@ -26,7 +26,7 @@
           show-icon
           :invalid="submitted && !!errors.date"
         />
-        <small v-if="submitted && errors.date" class="text-red-600">{{ errors.date }}</small>
+        <small v-if="submitted && errors.date" class="text-negative">{{ errors.date }}</small>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -41,7 +41,7 @@
             :invalid="submitted && !!errors.currency_id"
             :placeholder="$t('common.placeholders.select')"
           />
-          <small v-if="submitted && errors.currency_id" class="text-red-600">{{
+          <small v-if="submitted && errors.currency_id" class="text-negative">{{
             errors.currency_id
           }}</small>
         </div>
@@ -57,7 +57,7 @@
             :invalid="submitted && !!errors.amount"
             input-class="w-full"
           />
-          <small v-if="submitted && errors.amount" class="text-red-600">{{ errors.amount }}</small>
+          <small v-if="submitted && errors.amount" class="text-negative">{{ errors.amount }}</small>
         </div>
       </div>
 
@@ -72,7 +72,7 @@
           :invalid="submitted && !!errors.accountOrigin_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.accountOrigin_id" class="text-red-600">{{
+        <small v-if="submitted && errors.accountOrigin_id" class="text-negative">{{
           errors.accountOrigin_id
         }}</small>
       </div>
@@ -88,7 +88,7 @@
           :invalid="submitted && !!errors.accountTarget_id"
           :placeholder="$t('common.placeholders.select')"
         />
-        <small v-if="submitted && errors.accountTarget_id" class="text-red-600">{{
+        <small v-if="submitted && errors.accountTarget_id" class="text-negative">{{
           errors.accountTarget_id
         }}</small>
       </div>
@@ -96,7 +96,7 @@
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
-      <Button :label="$t('common.actions.confirm')" :disabled="loading" @click="handleSubmit" />
+      <Button :label="$t('ui.actions.save')" :disabled="loading" @click="handleSubmit" />
     </template>
   </Dialog>
 </template>
