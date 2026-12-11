@@ -1,13 +1,10 @@
 export default {
   common: {
     actions: {
-      add: 'Adicionar',
       edit: 'Editar',
       delete: 'Excluir',
       clone: 'Clonar',
       cancel: 'Cancelar',
-      confirm: 'Confirmar',
-      filter: 'Filtrar',
       generate: 'Gerar',
       activate: 'Ativar',
       deactivate: 'Inativar',
@@ -38,9 +35,6 @@ export default {
       requiredField: 'O campo {field} é obrigatório.',
       minLength: 'O campo {field} deve possuir no mínimo {min} caracteres.',
       maxLength: 'O campo {field} deve possuir no máximo {max} caracteres.',
-      minValue: 'O campo {field} deve ser no mínimo {min}.',
-      maxValue: 'O campo {field} deve ser no máximo {max}.',
-      positive: 'O campo {field} deve ser maior que zero.',
     },
     records: '{count} registros',
     placeholders: {
@@ -50,7 +44,6 @@ export default {
 
   navbar: {
     brand: 'Finance Control',
-    logout: 'Sair',
     settings: 'Configurações',
     items: {
       home: 'Home',
@@ -68,53 +61,11 @@ export default {
   },
 
   login: {
-    welcome: 'Bem-vindo!',
-    googleSignIn: 'Entrar com Google',
     failed: 'Falha no login',
-  },
-
-  home: {
-    forecasts: 'Previsões - Todos os lançamentos',
-    cashbox: 'Caixa - Lançamentos realizados',
-    filter: 'Filtrar',
-    navigation: {
-      beginYear: 'Ir para o início do ano',
-      prevMonth: 'Ir para o mês anterior',
-      currentMonth: 'Ir para o mês atual',
-      nextMonth: 'Ir para o próximo mês',
-      endYear: 'Ir para o fim do ano',
-      beginYearLabel: '<<',
-      prevMonthLabel: '-1 Mês',
-      currentMonthLabel: 'Atual',
-      nextMonthLabel: '+1 Mês',
-      endYearLabel: '>>',
-    },
-    totals: {
-      title: 'Totais',
-      previousBalance: '(+) Saldo anterior:',
-      incomes: '(+) Receitas:',
-      expenses: '(-) Despesas:',
-      partialBalance: '(=) Saldo período:',
-      loans: '(+) Empréstimos:',
-      finalBalance: '(=) Saldo final:',
-    },
-    accountsBox: {
-      title: 'Contas',
-      empty: 'Nenhuma conta encontrada.',
-    },
-    categoryBox: {
-      incomes: 'Receitas',
-      expenses: 'Despesas',
-      empty: 'Nenhum lançamento no período.',
-      viewList: 'Visualizar como lista',
-      viewChart: 'Visualizar como gráfico',
-      others: 'Outros',
-    },
   },
 
   expenses: {
     title: 'Despesas',
-    balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma despesa encontrada.',
     },
@@ -124,18 +75,7 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       category: 'Categoria',
-      paid: 'Pago',
       paidAmount: 'Valor pago',
-      scheduled: 'Agendado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      pay: 'Pagar',
-      generate: 'Gerar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -194,7 +134,6 @@ export default {
 
   incomes: {
     title: 'Receitas',
-    balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma receita encontrada.',
     },
@@ -204,18 +143,7 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       category: 'Categoria',
-      received: 'Recebido',
       receivedAmount: 'Valor receb.',
-      scheduled: 'Agendado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      receive: 'Receber',
-      generate: 'Gerar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -241,7 +169,6 @@ export default {
       addTitle: 'Adicionar receita',
       editTitle: 'Editar receita',
       cloneTitle: 'Clonar receita',
-      scheduledReceipt: 'Recebimento agendado',
       detailTable: {
         empty: 'Nenhum detalhe adicionado.',
       },
@@ -274,7 +201,6 @@ export default {
 
   transfers: {
     title: 'Transferências',
-    balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhuma transferência encontrada.',
     },
@@ -283,12 +209,6 @@ export default {
       amount: 'Valor',
       origin: 'Conta Origem',
       target: 'Conta Destino',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -315,12 +235,8 @@ export default {
 
   loans: {
     title: 'Empréstimos',
-    balanceLabel: 'Saldo:',
     table: {
       empty: 'Nenhum empréstimo encontrado.',
-    },
-    options: {
-      listSettled: 'Listar empréstimos quitados?',
     },
     headers: {
       description: 'Descrição',
@@ -329,15 +245,6 @@ export default {
       amount: 'Valor',
       account: 'Conta',
       type: 'Tipo',
-      settled: 'Quitado',
-      actions: 'Ações',
-    },
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      delete: 'Excluir',
-      clone: 'Clonar',
-      settle: 'Quitar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -378,23 +285,10 @@ export default {
     table: {
       empty: 'Nenhuma conta encontrada.',
     },
-    options: {
-      listInactive: 'Listar contas inativas?',
-    },
     headers: {
       name: 'Nome',
       initialBalance: 'Saldo inicial',
       order: 'Ordem',
-      active: 'Ativa?',
-      actions: 'Ações',
-    },
-    activeLabel: 'Ativa',
-    inactiveLabel: 'Inativa',
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      activate: 'Ativar',
-      deactivate: 'Inativar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -429,22 +323,9 @@ export default {
     table: {
       empty: 'Nenhuma categoria encontrada.',
     },
-    options: {
-      listInactive: 'Listar categorias inativas?',
-    },
     headers: {
       description: 'Descrição',
       type: 'Tipo',
-      active: 'Ativa?',
-      actions: 'Ações',
-    },
-    activeLabel: 'Ativa',
-    inactiveLabel: 'Inativa',
-    tooltips: {
-      add: 'Adicionar',
-      edit: 'Editar',
-      activate: 'Ativar',
-      deactivate: 'Inativar',
     },
     searchPlaceholder: 'Pesquisar...',
     menu: {
@@ -480,7 +361,6 @@ export default {
     sections: {
       theme: 'Tema',
       locale: 'Idioma e formato',
-      pagination: 'Paginação',
       tables: 'Tabelas',
     },
     theme: {
@@ -499,7 +379,6 @@ export default {
       formatLocaleHint: 'Afeta como datas, números e moedas são exibidos.',
       autoOption: 'Automático (navegador)',
       customOption: 'Personalizado…',
-      customLabel: 'Locale personalizado (BCP-47)',
       customPlaceholder: 'ex.: pt-BR',
       languageOptions: {
         en: 'English',
@@ -585,8 +464,6 @@ export default {
       december: 'Dezembro',
       wholeYear: 'Ano inteiro',
       custom: 'Período personalizado',
-      from: 'De',
-      to: 'Até',
       apply: 'Aplicar',
     },
     status: {
@@ -602,15 +479,12 @@ export default {
     list: {
       entries: '{count} lançamentos',
       total: 'Total',
-      paid: 'Pago',
-      received: 'Recebido',
       balance: 'Saldo do período',
       noResults: 'Nada corresponde à sua busca.',
       moreActions: 'Mais ações',
       showSettled: 'Mostrar quitados',
       showInactive: 'Mostrar inativos',
       from: 'De',
-      to: 'Para',
     },
     new: {
       expense: 'Nova despesa',
@@ -641,7 +515,6 @@ export default {
       showLess: 'Ver menos',
       ofIncome: '{pct}% das receitas',
       totals: 'Totais',
-      others: 'Outros',
     },
     login: {
       title: 'Entrar',

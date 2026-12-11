@@ -1,13 +1,10 @@
 export default {
   common: {
     actions: {
-      add: 'Add',
       edit: 'Edit',
       delete: 'Delete',
       clone: 'Clone',
       cancel: 'Cancel',
-      confirm: 'Confirm',
-      filter: 'Filter',
       generate: 'Generate',
       activate: 'Activate',
       deactivate: 'Deactivate',
@@ -38,9 +35,6 @@ export default {
       requiredField: 'The {field} field is required.',
       minLength: 'The {field} field must be at least {min} characters.',
       maxLength: 'The {field} field must be at most {max} characters.',
-      minValue: 'The {field} field must be at least {min}.',
-      maxValue: 'The {field} field must be at most {max}.',
-      positive: 'The {field} field must be greater than zero.',
     },
     records: '{count} records',
     placeholders: {
@@ -50,7 +44,6 @@ export default {
 
   navbar: {
     brand: 'Finance Control',
-    logout: 'Sign out',
     settings: 'Settings',
     items: {
       home: 'Home',
@@ -68,53 +61,11 @@ export default {
   },
 
   login: {
-    welcome: 'Welcome!',
-    googleSignIn: 'Sign in with Google',
     failed: 'Login failed',
-  },
-
-  home: {
-    forecasts: 'Forecast — All entries',
-    cashbox: 'Cash — Completed entries',
-    filter: 'Filter',
-    navigation: {
-      beginYear: 'Go to start of year',
-      prevMonth: 'Go to previous month',
-      currentMonth: 'Go to current month',
-      nextMonth: 'Go to next month',
-      endYear: 'Go to end of year',
-      beginYearLabel: '<<',
-      prevMonthLabel: '-1 Month',
-      currentMonthLabel: 'Current',
-      nextMonthLabel: '+1 Month',
-      endYearLabel: '>>',
-    },
-    totals: {
-      title: 'Totals',
-      previousBalance: '(+) Previous balance:',
-      incomes: '(+) Incomes:',
-      expenses: '(-) Expenses:',
-      partialBalance: '(=) Period balance:',
-      loans: '(+) Loans:',
-      finalBalance: '(=) Final balance:',
-    },
-    accountsBox: {
-      title: 'Accounts',
-      empty: 'No accounts found.',
-    },
-    categoryBox: {
-      incomes: 'Incomes',
-      expenses: 'Expenses',
-      empty: 'No entries in this period.',
-      viewList: 'View as list',
-      viewChart: 'View as chart',
-      others: 'Others',
-    },
   },
 
   expenses: {
     title: 'Expenses',
-    balanceLabel: 'Balance:',
     table: {
       empty: 'No expenses found.',
     },
@@ -124,18 +75,7 @@ export default {
       amount: 'Amount',
       account: 'Account',
       category: 'Category',
-      paid: 'Paid',
       paidAmount: 'Paid amount',
-      scheduled: 'Scheduled',
-      actions: 'Actions',
-    },
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      delete: 'Delete',
-      clone: 'Clone',
-      pay: 'Pay',
-      generate: 'Generate',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -194,7 +134,6 @@ export default {
 
   incomes: {
     title: 'Incomes',
-    balanceLabel: 'Balance:',
     table: {
       empty: 'No incomes found.',
     },
@@ -204,18 +143,7 @@ export default {
       amount: 'Amount',
       account: 'Account',
       category: 'Category',
-      received: 'Received',
       receivedAmount: 'Received amt.',
-      scheduled: 'Scheduled',
-      actions: 'Actions',
-    },
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      delete: 'Delete',
-      clone: 'Clone',
-      receive: 'Receive',
-      generate: 'Generate',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -241,7 +169,6 @@ export default {
       addTitle: 'Add income',
       editTitle: 'Edit income',
       cloneTitle: 'Clone income',
-      scheduledReceipt: 'Scheduled receipt',
       detailTable: {
         empty: 'No detail added.',
       },
@@ -274,7 +201,6 @@ export default {
 
   transfers: {
     title: 'Transfers',
-    balanceLabel: 'Balance:',
     table: {
       empty: 'No transfers found.',
     },
@@ -283,12 +209,6 @@ export default {
       amount: 'Amount',
       origin: 'Origin account',
       target: 'Target account',
-      actions: 'Actions',
-    },
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      delete: 'Delete',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -315,12 +235,8 @@ export default {
 
   loans: {
     title: 'Loans',
-    balanceLabel: 'Balance:',
     table: {
       empty: 'No loans found.',
-    },
-    options: {
-      listSettled: 'List settled loans?',
     },
     headers: {
       description: 'Description',
@@ -329,15 +245,6 @@ export default {
       amount: 'Amount',
       account: 'Account',
       type: 'Type',
-      settled: 'Settled',
-      actions: 'Actions',
-    },
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      delete: 'Delete',
-      clone: 'Clone',
-      settle: 'Settle',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -378,23 +285,10 @@ export default {
     table: {
       empty: 'No accounts found.',
     },
-    options: {
-      listInactive: 'List inactive accounts?',
-    },
     headers: {
       name: 'Name',
       initialBalance: 'Initial balance',
       order: 'Order',
-      active: 'Active?',
-      actions: 'Actions',
-    },
-    activeLabel: 'Active',
-    inactiveLabel: 'Inactive',
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      activate: 'Activate',
-      deactivate: 'Deactivate',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -429,22 +323,9 @@ export default {
     table: {
       empty: 'No categories found.',
     },
-    options: {
-      listInactive: 'List inactive categories?',
-    },
     headers: {
       description: 'Description',
       type: 'Type',
-      active: 'Active?',
-      actions: 'Actions',
-    },
-    activeLabel: 'Active',
-    inactiveLabel: 'Inactive',
-    tooltips: {
-      add: 'Add',
-      edit: 'Edit',
-      activate: 'Activate',
-      deactivate: 'Deactivate',
     },
     searchPlaceholder: 'Search...',
     menu: {
@@ -480,7 +361,6 @@ export default {
     sections: {
       theme: 'Theme',
       locale: 'Language & format',
-      pagination: 'Pagination',
       tables: 'Tables',
     },
     theme: {
@@ -499,7 +379,6 @@ export default {
       formatLocaleHint: 'Affects how dates, numbers, and currencies are displayed.',
       autoOption: 'Auto (browser default)',
       customOption: 'Custom…',
-      customLabel: 'Custom locale tag (BCP-47)',
       customPlaceholder: 'e.g. en-NL',
       languageOptions: {
         en: 'English',
@@ -585,8 +464,6 @@ export default {
       december: 'December',
       wholeYear: 'Whole year',
       custom: 'Custom range',
-      from: 'From',
-      to: 'To',
       apply: 'Apply',
     },
     status: {
@@ -602,15 +479,12 @@ export default {
     list: {
       entries: '{count} entries',
       total: 'Total',
-      paid: 'Paid',
-      received: 'Received',
       balance: 'Period balance',
       noResults: 'Nothing matches your search.',
       moreActions: 'More actions',
       showSettled: 'Show settled',
       showInactive: 'Show inactive',
       from: 'From',
-      to: 'To',
     },
     new: {
       expense: 'New expense',
@@ -641,7 +515,6 @@ export default {
       showLess: 'Show less',
       ofIncome: '{pct}% of income',
       totals: 'Totals',
-      others: 'Others',
     },
     login: {
       title: 'Sign in',
