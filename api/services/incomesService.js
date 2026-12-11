@@ -5,6 +5,7 @@ var Categories = require('../models/categoriesModel');
 var Accounts = require('../models/accountsModel');
 var Currencies = require('../models/currenciesModel');
 var Validator = require('jsonschema').Validator;
+var calendarDate = require('./calendarDate');
 
 var incomeSchema = {
     "description": "Income model validation.",
@@ -273,6 +274,7 @@ module.exports = {
 
         if (val.errors.length == 0) {
             updateIncomeTotal(income);
+            income.dueDate = calendarDate.toUtcMidnight(income.dueDate);
             var incomesPromisse = Incomes.create(income);
 
             incomesPromisse.then(function () {
@@ -306,6 +308,7 @@ module.exports = {
 
         if (val.errors.length == 0) {
             updateIncomeTotal(income);
+            income.dueDate = calendarDate.toUtcMidnight(income.dueDate);
             var incomesPromisse = Incomes.findByIdAndUpdate(id, income, { new: true });
 
             incomesPromisse.then(function (incomeEdited) {

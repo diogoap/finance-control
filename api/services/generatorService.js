@@ -37,9 +37,8 @@ function getDueDateDay(params) {
     if (params.dueDateType == 'PrimeiroDia') {
         return 1;
     } else if (params.dueDateType == 'UltimoDia') {
-        var date = new Date(params.initialDate), y = date.getFullYear(), m = date.getMonth();
-        date = new Date(y, m + 1, 0);
-        return date.getDate();
+        var date = new Date(params.initialDate), y = date.getUTCFullYear(), m = date.getUTCMonth();
+        return new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     } else {
         return params.dueDateTypeDay;
     }
@@ -48,13 +47,15 @@ function getDueDateDay(params) {
 function createItems(params) {
     var items = [];
 
+    // Dates are calendar days stored as midnight UTC (see calendarDate.js), so
+    // all month arithmetic here is done in UTC, not the server's time zone.
     var initialDate = new Date(params.initialDate);
-    var initialYear = initialDate.getFullYear(), initialMonth = initialDate.getMonth(), initialDay = initialDate.getDate();
+    var initialYear = initialDate.getUTCFullYear(), initialMonth = initialDate.getUTCMonth(), initialDay = initialDate.getUTCDate();
 
     if (initialDay > getDueDateDay(params)) {
-        initialDate = new Date(initialYear, initialMonth + 1, 1);
+        initialDate = new Date(Date.UTC(initialYear, initialMonth + 1, 1));
     } else {
-        initialDate = new Date(initialYear, initialMonth, 1);
+        initialDate = new Date(Date.UTC(initialYear, initialMonth, 1));
     }
 
     for (var i = 1; i <= params.installments; i++) {
@@ -74,23 +75,23 @@ function createItems(params) {
             item.description += ' [{0}/{1}]'.replace('{0}', i).replace('{1}', params.installments);
         }
 
-        var y = initialDate.getFullYear(), m = initialDate.getMonth();
+        var y = initialDate.getUTCFullYear(), m = initialDate.getUTCMonth();
         if (params.dueDateType == 'PrimeiroDia') {
-            item.dueDate = new Date(Date.UTC(y, m, 1, 12, 0, 0));
+            item.dueDate = new Date(Date.UTC(y, m, 1));
         } else if (params.dueDateType == 'UltimoDia') {
-            item.dueDate = new Date(Date.UTC(y, m + 1, 0, 12, 0, 0));
+            item.dueDate = new Date(Date.UTC(y, m + 1, 0));
         } else {
-            var lastDay = new Date(y, m + 1, 0).getDate();
+            var lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 
             var dueDateDay = params.dueDateTypeDay;
             if (dueDateDay > lastDay) {
                 dueDateDay = lastDay;
             }
 
-            item.dueDate = new Date(Date.UTC(y, m, dueDateDay, 12, 0, 0));
+            item.dueDate = new Date(Date.UTC(y, m, dueDateDay));
         }
 
-        initialDate = new Date(y, m + 1, 1);
+        initialDate = new Date(Date.UTC(y, m + 1, 1));
 
         item.status = 'Em aberto';
         item.category_id = params.category_id;

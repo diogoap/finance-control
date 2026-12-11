@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import api from '../lib/api';
+import { buildDateRangeQuery } from '../lib/dateUtils';
 import type { Account, Currency } from './useReferenceData';
 import type { BalanceResponse } from './useIncomes';
 
@@ -29,24 +30,10 @@ export function useTransfers() {
   const selected = ref<Transfer | null>(null);
   const balance = ref<number>(0);
 
-  function buildDateFilter(begin: Date, end: Date): string {
-    const y1 = begin.getFullYear();
-    const m1 = begin.getMonth();
-    const d1 = begin.getDate();
-    const startDate = new Date(y1, m1, d1);
-
-    const y2 = end.getFullYear();
-    const m2 = end.getMonth();
-    const d2 = end.getDate();
-    const endDate = new Date(y2, m2, d2, 23, 59, 59, 999);
-
-    return `dateBegin=${startDate.toString()}&dateEnd=${endDate.toString()}`;
-  }
-
   async function fetchAll(begin: Date, end: Date) {
     loading.value = true;
     try {
-      const filter = buildDateFilter(begin, end);
+      const filter = buildDateRangeQuery(begin, end);
       const [transfersResp, balanceResp] = await Promise.all([
         api.get<Transfer[]>(`/transfers?${filter}`),
         api.get<BalanceResponse>(`/totals/balance?${filter}`),
