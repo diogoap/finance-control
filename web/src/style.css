@@ -125,6 +125,39 @@ body {
   box-shadow: none;
 }
 
+/* Dashboard cards that open another screen. Either the card itself is the link, or its
+ * title link carries .fc-stretched-link so a click anywhere on the card follows it while
+ * screen readers only announce the title. */
+.fc-card-link {
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.fc-card-link:hover {
+  border-color: color-mix(in srgb, var(--p-primary-color) 45%, var(--fc-border));
+  box-shadow: 0 6px 18px -10px rgb(16 24 20 / 0.25);
+}
+
+.fc-card-link:focus-visible,
+.fc-card-link:has(.fc-stretched-link:focus-visible) {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.fc-stretched-link {
+  outline: none;
+}
+
+.fc-stretched-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
 /* ---------------------------------------------------------------------------
  * DataTable
  * ------------------------------------------------------------------------- */

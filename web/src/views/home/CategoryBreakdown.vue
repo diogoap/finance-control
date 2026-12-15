@@ -1,9 +1,13 @@
 <template>
-  <section class="fc-card p-4 md:p-5">
+  <section :class="['fc-card p-4 md:p-5', to && 'fc-card-link']">
     <header class="mb-2 flex items-center justify-between gap-3">
       <h2 class="m-0 flex items-center gap-2.5 text-[15px] font-semibold">
         <TypeIcon :type="type" />
-        {{ title }}
+        <RouterLink v-if="to" :to="to" class="fc-stretched-link flex items-center gap-1.5">
+          {{ title }}
+          <i class="pi pi-chevron-right text-[10px] text-muted-color" aria-hidden="true" />
+        </RouterLink>
+        <template v-else>{{ title }}</template>
       </h2>
       <MoneyAmount v-if="rows.length" :value="total" class="text-sm font-semibold text-muted-color" />
     </header>
@@ -37,7 +41,7 @@
     <button
       v-if="rows.length > LIMIT"
       type="button"
-      class="mt-1 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-primary hover:underline"
+      class="relative z-[1] mt-1 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-primary hover:underline"
       @click="expanded = !expanded"
     >
       {{ expanded ? $t('ui.home.showLess') : $t('ui.home.showAll', { count: rows.length }) }}
@@ -47,6 +51,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import Skeleton from 'primevue/skeleton';
 import MoneyAmount from '../../components/ui/MoneyAmount.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
@@ -61,6 +66,8 @@ const props = defineProps<{
   type: 'Despesa' | 'Receita';
   categories: CategoryTotal[];
   loading?: boolean;
+  /** Screen the card opens when clicked. */
+  to?: RouteLocationRaw;
 }>();
 
 const LIMIT = 6;
