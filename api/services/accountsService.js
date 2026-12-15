@@ -13,6 +13,8 @@ var accountSchema = {
         "actualBalance": { "type": "double" },
         "order": { "type": "integer", "minimum": 1, "maximum": 999 },
         "enabled": { "type": "boolean" },
+        "icon": { "type": ["string", "null"], "pattern": "^[a-z0-9-]{1,40}$" },
+        "color": { "type": ["string", "null"], "pattern": "^#[0-9a-fA-F]{6}$" },
         "user_id": { "type": "string" },
         "currency_id": { "type": "string" }
     },
