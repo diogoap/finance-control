@@ -10,6 +10,7 @@ var accountSchema = new Schema({
 	enabled: { type: Boolean, default: true },	
 	icon: String,
 	color: String,
+	imageVersion: String,
 	user_id: String,
 	currency_id: String,
 	_currency: Object	

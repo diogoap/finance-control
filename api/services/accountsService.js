@@ -23,6 +23,8 @@ var accountSchema = {
 
 function updateAccount(account) {
     account._currency = null;
+    // Only the image endpoints set this, so a stale copy from the form can't undo an upload.
+    delete account.imageVersion;
 }
 
 function setCurrencies(currencyList, obj) {
@@ -93,8 +95,8 @@ module.exports = {
             updateAccount(account);
             var accountsPromisse = Accounts.create(account);
 
-            accountsPromisse.then(function () {
-                callbackSuccess();
+            accountsPromisse.then(function (accountCreated) {
+                callbackSuccess(accountCreated);
             })
                 .then(null, function (error) {
                     callbackError(error, 400);
