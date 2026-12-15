@@ -151,6 +151,7 @@ import { useReferenceData } from '../composables/useReferenceData';
 import { useIsMobile } from '../composables/useIsMobile';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
+import { removeAccountImage, uploadAccountImage, type AccountImageChange } from '../lib/accountImages';
 import { activeStatus } from '../lib/statusTags';
 import AccountFormDialog from './accounts/AccountFormDialog.vue';
 
@@ -229,21 +230,30 @@ function closeDialog() {
   dialog.visible = false;
 }
 
-async function onDialogSubmit(payload: Account | NewAccount, mode: 'new' | 'edit') {
+async function onDialogSubmit(payload: Account | NewAccount, mode: 'new' | 'edit', image: AccountImageChange) {
   closeDialog();
   try {
+    let id: string;
     if (mode === 'new') {
-      await create(payload as NewAccount);
-      toast.add({ severity: 'success', summary: t('accounts.success.added'), life: 4000 });
+      id = await create(payload as NewAccount);
     } else {
       await update(payload as Account);
-      toast.add({ severity: 'success', summary: t('accounts.success.edited'), life: 4000 });
+      id = (payload as Account)._id;
     }
-    invalidate('accounts');
-    await fetchAll();
+    // The image needs the account's id, so it goes up once the account is saved.
+    if (image.kind === 'set') await uploadAccountImage(id, image.blob);
+    else if (image.kind === 'remove') await removeAccountImage(id);
+    toast.add({
+      severity: 'success',
+      summary: mode === 'new' ? t('accounts.success.added') : t('accounts.success.edited'),
+      life: 4000,
+    });
   } catch (err) {
     onSaveError(extractStatus(err));
   }
+  // Refresh even after an error: the account may have saved before its image failed.
+  invalidate('accounts');
+  load();
 }
 
 function confirmToggleFor(id: string, enable: boolean) {
