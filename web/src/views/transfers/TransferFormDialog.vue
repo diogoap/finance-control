@@ -63,12 +63,10 @@
 
       <div class="flex flex-col gap-1">
         <label for="transferAccountOrigin" class="text-sm font-medium">{{ $t('transfers.headers.origin') }}</label>
-        <Select
+        <AccountSelect
           id="transferAccountOrigin"
           v-model="form.accountOrigin_id"
-          :options="accounts"
-          option-label="name"
-          option-value="_id"
+          :accounts="accounts"
           :invalid="submitted && !!errors.accountOrigin_id"
           :placeholder="$t('common.placeholders.select')"
         />
@@ -79,12 +77,10 @@
 
       <div class="flex flex-col gap-1">
         <label for="transferAccountTarget" class="text-sm font-medium">{{ $t('transfers.headers.target') }}</label>
-        <Select
+        <AccountSelect
           id="transferAccountTarget"
           v-model="form.accountTarget_id"
-          :options="accounts"
-          option-label="name"
-          option-value="_id"
+          :accounts="accounts"
           :invalid="submitted && !!errors.accountTarget_id"
           :placeholder="$t('common.placeholders.select')"
         />
@@ -110,6 +106,7 @@ import Select from 'primevue/select';
 import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
+import AccountSelect from '../../components/ui/AccountSelect.vue';
 import type { Transfer, TransferFormPayload } from '../../composables/useTransfers';
 import { useTransfers } from '../../composables/useTransfers';
 import { useReferenceData, type Account, type Currency } from '../../composables/useReferenceData';

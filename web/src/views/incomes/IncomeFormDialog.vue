@@ -99,12 +99,10 @@
       <div v-if="!hasDetail" class="grid grid-cols-12 gap-3">
         <div class="col-span-12 sm:col-span-6 flex flex-col gap-1">
           <label for="incomeAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
-          <Select
+          <AccountSelect
             id="incomeAccount"
             v-model="form.account_id"
-            :options="accounts"
-            option-label="name"
-            option-value="_id"
+            :accounts="accounts"
             :invalid="submitted && !!errors.account_id"
             :placeholder="$t('common.placeholders.select')"
           />
@@ -188,13 +186,10 @@
                 <span class="font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
               </template>
             </Column>
-            <Column
-              :header="$t('common.fields.account')"
-              class="text-muted-color max-[534px]:hidden"
-              header-class="max-[534px]:hidden"
-              footer-class="max-[534px]:hidden"
-            >
-              <template #body="{ data }">{{ data._account?.name ?? '' }}</template>
+            <Column :header="$t('common.fields.account')" style="width: 5rem">
+              <template #body="{ data }">
+                <AccountIcon v-if="data._account" :account="data._account" />
+              </template>
             </Column>
             <Column
               :header="$t('common.fields.category')"
@@ -270,6 +265,8 @@ import DatePicker from 'primevue/datepicker';
 import ProgressSpinner from 'primevue/progressspinner';
 import Menu from 'primevue/menu';
 import ContextMenu from 'primevue/contextmenu';
+import AccountIcon from '../../components/ui/AccountIcon.vue';
+import AccountSelect from '../../components/ui/AccountSelect.vue';
 import StatusTag from '../../components/ui/StatusTag.vue';
 import MoneyAmount from '../../components/ui/MoneyAmount.vue';
 import RowActions from '../../components/ui/RowActions.vue';

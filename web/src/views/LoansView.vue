@@ -64,15 +64,10 @@
             <span class="tabular-nums text-muted-color">{{ formatShortDate(data.dueDate) }}</span>
           </template>
         </Column>
-        <Column
-          field="_account.name"
-          :header="$t('loans.headers.account')"
-          sortable
-          class="hidden text-muted-color lg:table-cell"
-          header-class="hidden lg:table-cell"
-          footer-class="hidden lg:table-cell"
-        >
-          <template #body="{ data }">{{ data._account?.name }}</template>
+        <Column field="_account.name" :header="$t('loans.headers.account')" sortable style="width: 7rem">
+          <template #body="{ data }">
+            <AccountIcon v-if="data._account" :account="data._account" />
+          </template>
         </Column>
         <Column field="status" :header="$t('common.fields.status')" sortable style="width: 8rem">
           <template #body="{ data }">
@@ -118,11 +113,14 @@
           v-else
           :key="row._id"
           :title="row.description"
-          :meta="metaOf(row)"
           @open="openLoan('edit', row._id)"
           @more="(e) => openRowMenu(e, row)"
         >
           <template #leading><DateBadge :date="row.dueDate" /></template>
+          <template #meta>
+            <AccountIcon v-if="row._account" :account="row._account" size="xs" />
+            <span class="truncate">{{ $t('enums.loanType.' + row.type) }}</span>
+          </template>
           <template #amount><MoneyAmount :value="row.amount" :currency="row._currency?.currencyCode" /></template>
           <template #status><StatusTag v-bind="loanStatus(t, row)" /></template>
         </ListCard>
@@ -157,6 +155,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountIcon from '../components/ui/AccountIcon.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import MoneyAmount from '../components/ui/MoneyAmount.vue';
 import StatusTag from '../components/ui/StatusTag.vue';
@@ -230,10 +229,6 @@ function load() {
 
 function typeIcon(row: Loan): string {
   return row.type === 'Tomado' ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right';
-}
-
-function metaOf(row: Loan): string {
-  return [t('enums.loanType.' + row.type), row._account?.name].filter(Boolean).join(' · ');
 }
 
 function quickActions(row: Loan): RowAction[] {

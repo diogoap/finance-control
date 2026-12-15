@@ -34,6 +34,7 @@
   --fc-card-py: 0.75rem;
   --fc-leading-size: 2.75rem;
   --fc-action-size: 2rem;
+  --fc-avatar-size: 1.5rem;
 }
 
 /* Desktop sidebar collapsed by the user (see useSidebar.ts) */
@@ -48,6 +49,7 @@
   --fc-head-py: 0.875rem;
   --fc-card-py: 1rem;
   --fc-leading-size: 3rem;
+  --fc-avatar-size: 1.625rem;
 }
 
 :root[data-density='compact'] {
@@ -58,6 +60,7 @@
   --fc-card-py: 0.5rem;
   --fc-leading-size: 2.25rem;
   --fc-action-size: 1.625rem;
+  --fc-avatar-size: 1.25rem;
 }
 
 .dark {

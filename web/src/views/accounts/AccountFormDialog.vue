@@ -19,18 +19,84 @@
     >
       <div class="flex flex-col gap-1">
         <label for="accountLabelInput" class="text-sm font-medium">{{ $t('common.fields.name') }}</label>
-        <InputText
-          id="accountLabelInput"
-          v-model="form.name"
-          :invalid="submitted && !!errors.name"
-          :readonly="nameReadonly"
-          autofocus
-          autocomplete="off"
-          data-form-type="other"
-          data-lpignore="true"
-          @focus="nameReadonly = false"
-        />
+        <div class="flex items-center gap-3">
+          <AccountIcon :account="preview" size="lg" :tooltip="false" aria-hidden="true" />
+          <InputText
+            id="accountLabelInput"
+            v-model="form.name"
+            class="min-w-0 flex-1"
+            :invalid="submitted && !!errors.name"
+            :readonly="nameReadonly"
+            autofocus
+            autocomplete="off"
+            data-form-type="other"
+            data-lpignore="true"
+            @focus="nameReadonly = false"
+          />
+        </div>
         <small v-if="submitted && errors.name" class="text-negative">{{ errors.name }}</small>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span id="accountIconLabel" class="text-sm font-medium">{{ $t('accounts.form.fields.icon') }}</span>
+        <div
+          role="group"
+          aria-labelledby="accountIconLabel"
+          class="grid max-w-[22rem] grid-cols-6 gap-1.5 min-[360px]:grid-cols-8 sm:max-w-none sm:grid-cols-12"
+        >
+          <button
+            v-for="option in iconOptions"
+            :key="option.key ?? 'initials'"
+            v-tooltip.top="option.label"
+            type="button"
+            :aria-label="option.label"
+            :aria-pressed="form.icon === option.key"
+            :class="[
+              'flex aspect-square w-full cursor-pointer items-center justify-center rounded-lg border transition-colors',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              form.icon === option.key
+                ? 'border-primary bg-highlight text-primary'
+                : 'border-line bg-transparent text-muted-color hover:bg-emphasis hover:text-color',
+            ]"
+            @click="form.icon = option.key"
+          >
+            <component :is="option.component" v-if="option.component" class="h-[18px] w-[18px]" aria-hidden="true" />
+            <span v-else class="text-xs font-semibold" aria-hidden="true">{{ initials }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span id="accountColorLabel" class="text-sm font-medium">{{ $t('accounts.form.fields.color') }}</span>
+        <div
+          role="group"
+          aria-labelledby="accountColorLabel"
+          class="grid max-w-[22rem] grid-cols-7 gap-1.5 sm:max-w-none sm:grid-cols-14"
+        >
+          <button
+            v-for="option in colorOptions"
+            :key="option.hex ?? 'auto'"
+            v-tooltip.top="option.label"
+            type="button"
+            :aria-label="option.label"
+            :aria-pressed="form.color === option.hex"
+            :class="[
+              'flex aspect-square w-full max-w-8 cursor-pointer items-center justify-center justify-self-center rounded-full border-0',
+              'inset-ring inset-ring-black/10 ring-offset-2 ring-offset-card dark:inset-ring-white/15',
+              'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
+              form.color === option.hex && 'ring-2 ring-primary',
+            ]"
+            :style="{ background: option.hex ?? AUTO_SWATCH }"
+            @click="form.color = option.hex"
+          >
+            <Check
+              v-if="form.color === option.hex"
+              class="h-4 w-4"
+              :style="{ color: option.hex ? readableTextOn(option.hex) : '#ffffff' }"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3">
@@ -103,11 +169,14 @@ import Select from 'primevue/select';
 import Checkbox from 'primevue/checkbox';
 import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
+import { Check } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import AccountIcon from '../../components/ui/AccountIcon.vue';
 import type { Account, NewAccount } from '../../composables/useAccounts';
 import { useAccounts } from '../../composables/useAccounts';
 import { useReferenceData, type Currency } from '../../composables/useReferenceData';
 import { intlLocale } from '../../i18n';
+import { ACCOUNT_COLORS, ACCOUNT_ICONS, accountInitials, readableTextOn } from '../../lib/accountIcons';
 
 type Mode = 'new' | 'edit';
 
@@ -142,6 +211,10 @@ const form = reactive<{
   initialBalance: number | null;
   order: number | null;
   enabled: boolean;
+  /** null shows the name's initials. */
+  icon: string | null;
+  /** null picks a colour from the name. */
+  color: string | null;
 }>({
   _id: undefined,
   name: '',
@@ -149,11 +222,31 @@ const form = reactive<{
   initialBalance: 0,
   order: null,
   enabled: true,
+  icon: null,
+  color: null,
 });
 
 const title = computed(() =>
   props.mode === 'new' ? t('accounts.form.addTitle') : t('accounts.form.editTitle'),
 );
+
+// Shown on the "Automatic" colour swatch: any of the colours may be picked.
+const AUTO_SWATCH = `conic-gradient(${['green', 'sky', 'violet', 'pink', 'orange', 'green']
+  .map((label) => ACCOUNT_COLORS.find((c) => c.label === label)?.hex)
+  .join(', ')})`;
+
+const preview = computed(() => ({ name: form.name, icon: form.icon, color: form.color }));
+const initials = computed(() => accountInitials(form.name) || 'Aa');
+
+const iconOptions = computed(() => [
+  { key: null, label: t('accounts.icons.initials'), component: null },
+  ...ACCOUNT_ICONS.map((o) => ({ key: o.key, label: t(`accounts.icons.${o.label}`), component: o.component })),
+]);
+
+const colorOptions = computed(() => [
+  { hex: null, label: t('accounts.colors.auto') },
+  ...ACCOUNT_COLORS.map((c) => ({ hex: c.hex, label: t(`accounts.colors.${c.label}`) })),
+]);
 
 const errors = computed<Record<string, string>>(() => {
   const out: Record<string, string> = {};
@@ -190,6 +283,8 @@ watch(
       form.initialBalance = 0;
       form.order = null;
       form.enabled = true;
+      form.icon = null;
+      form.color = null;
       try {
         if (currencies.value.length === 0) currencies.value = await loadCurrencies();
         form.currency_id = getDefaultCurrencyId(currencies.value);
@@ -212,6 +307,8 @@ watch(
         form.initialBalance = account.initialBalance;
         form.order = account.order;
         form.enabled = account.enabled;
+        form.icon = account.icon ?? null;
+        form.color = account.color ?? null;
       } catch (err: unknown) {
         emit('load-error', extractStatus(err));
         emit('close');
@@ -234,6 +331,9 @@ function handleSubmit() {
     initialBalance: form.initialBalance as number,
     order: form.order as number,
     enabled: form.enabled,
+    // Sent as null (not left out) so clearing an icon or colour also clears it on edit.
+    icon: form.icon,
+    color: form.color,
   };
   const payload =
     props.mode === 'edit' && loaded.value

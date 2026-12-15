@@ -28,12 +28,7 @@
         <Column field="name" :header="$t('accounts.headers.name')" sortable>
           <template #body="{ data }">
             <span class="flex items-center gap-3">
-              <span
-                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-highlight text-primary"
-                aria-hidden="true"
-              >
-                <i class="pi pi-building-columns text-[11px]" />
-              </span>
+              <AccountIcon :account="data" size="md" :tooltip="false" aria-hidden="true" />
               <span class="font-medium">{{ data.name }}</span>
               <span
                 v-if="data._currency?.currencyCode"
@@ -104,12 +99,7 @@
           @more="(e) => openRowMenu(e, row)"
         >
           <template #leading>
-            <span
-              class="fc-leading flex shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
-              aria-hidden="true"
-            >
-              <i class="pi pi-building-columns text-sm" />
-            </span>
+            <AccountIcon :account="row" size="lg" :tooltip="false" aria-hidden="true" />
           </template>
           <template #amount>
             <MoneyAmount :value="row.initialBalance" :currency="row._currency?.currencyCode" />
@@ -149,6 +139,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountIcon from '../components/ui/AccountIcon.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import MoneyAmount from '../components/ui/MoneyAmount.vue';
 import StatusTag from '../components/ui/StatusTag.vue';

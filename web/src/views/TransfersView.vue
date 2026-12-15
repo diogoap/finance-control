@@ -41,7 +41,10 @@
         </Column>
         <Column field="_accountOrigin.name" :header="$t('transfers.headers.origin')" sortable>
           <template #body="{ data }">
-            <span class="font-medium">{{ data._accountOrigin?.name }}</span>
+            <span class="flex min-w-0 items-center gap-2.5">
+              <AccountIcon :account="data._accountOrigin" :tooltip="false" aria-hidden="true" />
+              <span class="truncate font-medium">{{ data._accountOrigin?.name }}</span>
+            </span>
           </template>
         </Column>
         <Column style="width: 2.5rem">
@@ -51,7 +54,10 @@
         </Column>
         <Column field="_accountTarget.name" :header="$t('transfers.headers.target')" sortable>
           <template #body="{ data }">
-            <span class="font-medium">{{ data._accountTarget?.name }}</span>
+            <span class="flex min-w-0 items-center gap-2.5">
+              <AccountIcon :account="data._accountTarget" :tooltip="false" aria-hidden="true" />
+              <span class="truncate font-medium">{{ data._accountTarget?.name }}</span>
+            </span>
           </template>
         </Column>
         <Column field="amount" :header="$t('transfers.headers.amount')" sortable header-class="header-end" style="width: 10rem">
@@ -93,11 +99,15 @@
           v-else
           :key="row._id"
           :title="row._accountTarget?.name ?? ''"
-          :meta="`${$t('ui.list.from')} ${row._accountOrigin?.name ?? ''}`"
           @open="openTransfer('edit', row._id)"
           @more="(e) => openRowMenu(e, row)"
         >
           <template #leading><DateBadge :date="row.date" /></template>
+          <template #meta>
+            <span class="shrink-0">{{ $t('ui.list.from') }}</span>
+            <AccountIcon :account="row._accountOrigin" size="xs" :tooltip="false" aria-hidden="true" />
+            <span class="truncate">{{ row._accountOrigin?.name }}</span>
+          </template>
           <template #amount><MoneyAmount :value="row.amount" :currency="row._currency?.currencyCode" /></template>
         </ListCard>
         <EmptyState
@@ -134,6 +144,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountIcon from '../components/ui/AccountIcon.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';
 import MoneyAmount from '../components/ui/MoneyAmount.vue';

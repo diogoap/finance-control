@@ -124,12 +124,10 @@
 
       <div class="flex flex-col gap-1">
         <label for="loanAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
-        <Select
+        <AccountSelect
           id="loanAccount"
           v-model="form.account_id"
-          :options="accounts"
-          option-label="name"
-          option-value="_id"
+          :accounts="accounts"
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
@@ -162,6 +160,7 @@ import Textarea from 'primevue/textarea';
 import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
+import AccountSelect from '../../components/ui/AccountSelect.vue';
 import type {
   Loan,
   LoanFormPayload,

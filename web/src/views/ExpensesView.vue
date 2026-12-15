@@ -71,14 +71,11 @@
           header-class="hidden lg:table-cell"
           footer-class="hidden lg:table-cell"
         />
-        <Column
-          field="_accountNames"
-          :header="$t('expenses.headers.account')"
-          sortable
-          class="hidden text-muted-color xl:table-cell"
-          header-class="hidden xl:table-cell"
-          footer-class="hidden xl:table-cell"
-        />
+        <Column field="_accountNames" :header="$t('expenses.headers.account')" sortable style="width: 7rem">
+          <template #body="{ data }">
+            <AccountIcons :accounts="accountsOf(data)" />
+          </template>
+        </Column>
         <Column field="status" :header="$t('common.fields.status')" sortable style="width: 8rem">
           <template #body="{ data }">
             <StatusTag v-bind="statusOf(data)" />
@@ -146,11 +143,14 @@
           v-else
           :key="row._id"
           :title="row.description"
-          :meta="metaOf(row)"
           @open="openExpense('edit', row._id)"
           @more="(e) => openRowMenu(e, row)"
         >
           <template #leading><DateBadge :date="row.dueDate" /></template>
+          <template #meta>
+            <AccountIcons :accounts="accountsOf(row)" size="xs" />
+            <span class="truncate">{{ row._categoryNames }}</span>
+          </template>
           <template #amount><MoneyAmount :value="row.amount" :currency="row._currencyCodes" /></template>
           <template #status><StatusTag v-bind="statusOf(row)" /></template>
         </ListCard>
@@ -193,6 +193,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountIcons from '../components/ui/AccountIcons.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';
 import MoneyAmount from '../components/ui/MoneyAmount.vue';
@@ -206,6 +207,7 @@ import { useIsMobile } from '../composables/useIsMobile';
 import { usePeriod } from '../composables/usePeriod';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
+import { accountsOf } from '../lib/accountIcons';
 import { formatShortDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
 import ExpenseFormDialog from './expenses/ExpenseFormDialog.vue';
@@ -272,10 +274,6 @@ async function fetchAll() {
 
 function statusOf(row: Expense) {
   return entryStatus(t, 'expense', row);
-}
-
-function metaOf(row: Expense): string {
-  return [row._categoryNames, row._accountNames].filter(Boolean).join(' · ');
 }
 
 function quickActions(row: Expense): RowAction[] {

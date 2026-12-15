@@ -65,12 +65,10 @@
 
       <div class="flex flex-col gap-1">
         <label for="expenseDetailAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
-        <Select
+        <AccountSelect
           id="expenseDetailAccount"
           v-model="form.account_id"
-          :options="accounts"
-          option-label="name"
-          option-value="_id"
+          :accounts="accounts"
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
@@ -126,6 +124,7 @@ import Select from 'primevue/select';
 import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
+import AccountSelect from '../../components/ui/AccountSelect.vue';
 import type { ExpenseDetail, ExpenseStatus } from '../../composables/useExpenses';
 import {
   useReferenceData,
