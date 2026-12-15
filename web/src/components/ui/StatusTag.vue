@@ -1,12 +1,15 @@
 <template>
   <span
     :class="[
-      'fc-status inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold leading-5',
+      'fc-status inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-0.5 text-xs font-semibold leading-5',
+      iconOnly ? 'px-[7px]' : 'px-2',
       toneClass,
     ]"
+    :title="iconOnly ? label : undefined"
   >
-    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-    {{ label }}
+    <i v-if="icon" :class="[icon, 'text-[10px]']" aria-hidden="true" />
+    <span v-else class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+    <span :class="iconOnly && 'sr-only'">{{ label }}</span>
   </span>
 </template>
 
@@ -14,7 +17,9 @@
 import { computed } from 'vue';
 import type { StatusTone } from '../../lib/statusTags';
 
-const props = defineProps<{ tone: StatusTone; label: string }>();
+// `icon` (a PrimeIcons class) replaces the dot, for tags that describe a setting rather than a status.
+// `iconOnly` hides the label visually (screen readers and hover still get it) where space is tight.
+const props = defineProps<{ tone: StatusTone; label: string; icon?: string; iconOnly?: boolean }>();
 
 const toneClass = computed(
   () =>

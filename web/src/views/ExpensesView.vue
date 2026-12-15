@@ -152,7 +152,18 @@
             <span class="truncate">{{ row._categoryNames }}</span>
           </template>
           <template #amount><MoneyAmount :value="row.amount" :currency="row._currencyCodes" /></template>
-          <template #status><StatusTag v-bind="statusOf(row)" /></template>
+          <template #status>
+            <span class="flex items-center gap-1.5">
+              <StatusTag
+                v-if="row.scheduledPayment"
+                tone="neutral"
+                icon="pi pi-sync"
+                :label="$t('ui.status.scheduled')"
+                icon-only
+              />
+              <StatusTag v-bind="statusOf(row)" />
+            </span>
+          </template>
         </ListCard>
         <EmptyState v-if="!loading && filteredRows.length === 0" :title="emptyTitle" icon="pi pi-receipt" />
       </div>
