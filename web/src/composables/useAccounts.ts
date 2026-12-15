@@ -7,6 +7,8 @@ export interface Account {
   initialBalance: number;
   order: number;
   enabled: boolean;
+  icon?: string | null;
+  color?: string | null;
   currency_id: string;
   user_id?: string;
   _currency?: { _id: string; currencyCode: string } | null;
