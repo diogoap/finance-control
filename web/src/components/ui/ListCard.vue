@@ -13,7 +13,9 @@
         <div class="shrink-0 text-[15px] font-semibold"><slot name="amount" /></div>
       </div>
       <div class="fc-card-second mt-1 flex items-center justify-between gap-3">
-        <p class="fc-card-meta m-0 min-w-0 truncate text-[13px] text-muted-color">{{ meta }}</p>
+        <div class="fc-card-meta flex min-w-0 items-center gap-1.5 text-[13px] text-muted-color">
+          <slot name="meta"><span class="truncate">{{ meta }}</span></slot>
+        </div>
         <div class="shrink-0"><slot name="status" /></div>
       </div>
     </div>

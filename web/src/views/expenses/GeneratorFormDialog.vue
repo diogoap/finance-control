@@ -153,12 +153,10 @@
 
       <div class="flex flex-col gap-1">
         <label for="genAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
-        <Select
+        <AccountSelect
           id="genAccount"
           v-model="form.account_id"
-          :options="accounts"
-          option-label="name"
-          option-value="_id"
+          :accounts="accounts"
           :invalid="submitted && !!errors.account_id"
           :placeholder="$t('common.placeholders.select')"
         />
@@ -208,6 +206,7 @@ import DatePicker from 'primevue/datepicker';
 import Textarea from 'primevue/textarea';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
+import AccountSelect from '../../components/ui/AccountSelect.vue';
 import api from '../../lib/api';
 import {
   useReferenceData,

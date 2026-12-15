@@ -16,6 +16,7 @@
     <ul v-else-if="enabled.length" class="m-0 list-none divide-y divide-line-subtle p-0">
       <li v-for="account in enabled" :key="account._id" class="flex items-center justify-between gap-3 py-2.5">
         <span class="flex min-w-0 items-center gap-2">
+          <AccountIcon :account="account" size="md" :tooltip="false" aria-hidden="true" class="mr-0.5" />
           <span class="truncate text-sm font-medium">{{ account.name }}</span>
           <span
             v-if="account._currency?.currencyCode"
@@ -50,6 +51,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import Skeleton from 'primevue/skeleton';
+import AccountIcon from '../../components/ui/AccountIcon.vue';
 import MoneyAmount from '../../components/ui/MoneyAmount.vue';
 import EmptyState from '../../components/ui/EmptyState.vue';
 import type { AccountTotal } from '../../composables/useTotals';

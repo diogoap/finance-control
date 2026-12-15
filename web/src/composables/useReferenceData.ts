@@ -11,6 +11,8 @@ export interface Account {
   _id: string;
   name: string;
   currency_id?: string;
+  icon?: string | null;
+  color?: string | null;
 }
 
 export interface CategoryRef {

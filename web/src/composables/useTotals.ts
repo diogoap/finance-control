@@ -6,6 +6,8 @@ export interface AccountTotal {
   _id: string;
   name: string;
   enabled: boolean;
+  icon?: string | null;
+  color?: string | null;
   initialBalance: number;
   actualBalance: number;
   currency_id?: string;
