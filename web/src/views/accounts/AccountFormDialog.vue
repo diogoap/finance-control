@@ -20,7 +20,7 @@
       <div class="flex flex-col gap-1">
         <label for="accountLabelInput" class="text-sm font-medium">{{ $t('common.fields.name') }}</label>
         <div class="flex items-center gap-3">
-          <AccountIcon :account="preview" size="lg" :tooltip="false" aria-hidden="true" />
+          <AccountIcon :account="preview" :image-src="previewImageSrc" size="lg" :tooltip="false" aria-hidden="true" />
           <InputText
             id="accountLabelInput"
             v-model="form.name"
@@ -35,6 +35,34 @@
           />
         </div>
         <small v-if="submitted && errors.name" class="text-negative">{{ errors.name }}</small>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="text-sm font-medium">{{ $t('accounts.form.fields.image') }}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            icon="pi pi-upload"
+            :label="hasImage ? $t('accounts.form.image.replace') : $t('accounts.form.image.upload')"
+            severity="secondary"
+            outlined
+            size="small"
+            @click="fileInput?.click()"
+          />
+          <Button
+            v-if="hasImage"
+            type="button"
+            icon="pi pi-trash"
+            :label="$t('accounts.form.image.remove')"
+            severity="danger"
+            text
+            size="small"
+            @click="removeImage"
+          />
+          <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onImagePicked" />
+        </div>
+        <small v-if="image.error" class="text-negative">{{ image.error }}</small>
+        <small v-else class="text-muted-color">{{ $t('accounts.form.image.hint') }}</small>
       </div>
 
       <div class="flex flex-col gap-1.5">
@@ -161,7 +189,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import Dialog from 'primevue/dialog';
 import InputText from 'primevue/inputtext';
 import InputNumber from 'primevue/inputnumber';
@@ -177,6 +205,7 @@ import { useAccounts } from '../../composables/useAccounts';
 import { useReferenceData, type Currency } from '../../composables/useReferenceData';
 import { intlLocale } from '../../i18n';
 import { ACCOUNT_COLORS, ACCOUNT_ICONS, accountInitials, readableTextOn } from '../../lib/accountIcons';
+import { AccountImageError, prepareAccountImage, type AccountImageChange } from '../../lib/accountImages';
 
 type Mode = 'new' | 'edit';
 
@@ -187,7 +216,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'submit', value: Account | NewAccount, mode: Mode): void;
+  (e: 'submit', value: Account | NewAccount, mode: Mode, image: AccountImageChange): void;
   (e: 'close'): void;
   (e: 'load-error', status: number | string): void;
 }>();
@@ -235,7 +264,26 @@ const AUTO_SWATCH = `conic-gradient(${['green', 'sky', 'violet', 'pink', 'orange
   .map((label) => ACCOUNT_COLORS.find((c) => c.label === label)?.hex)
   .join(', ')})`;
 
-const preview = computed(() => ({ name: form.name, icon: form.icon, color: form.color }));
+// Image picked in this dialog but not saved yet, or a request to remove the saved one.
+const fileInput = ref<HTMLInputElement | null>(null);
+const image = reactive<{ blob: Blob | null; url: string | null; removed: boolean; error: string }>({
+  blob: null,
+  url: null,
+  removed: false,
+  error: '',
+});
+const savedImage = computed(() => !image.removed && !!loaded.value?.imageVersion);
+const hasImage = computed(() => !!image.url || savedImage.value);
+
+const preview = computed(() => ({
+  _id: form._id,
+  name: form.name,
+  icon: form.icon,
+  color: form.color,
+  imageVersion: loaded.value?.imageVersion,
+}));
+// A new image shows its local copy; a removed one shows none; otherwise the saved image loads.
+const previewImageSrc = computed(() => image.url ?? (image.removed ? null : undefined));
 const initials = computed(() => accountInitials(form.name) || 'Aa');
 
 const iconOptions = computed(() => [
@@ -276,6 +324,7 @@ watch(
     if (!visible) return;
     submitted.value = false;
     nameReadonly.value = true;
+    resetImage();
     if (mode === 'new') {
       loaded.value = null;
       form._id = undefined;
@@ -339,12 +388,49 @@ function handleSubmit() {
     props.mode === 'edit' && loaded.value
       ? { ...loaded.value, ...overrides }
       : (overrides as NewAccount);
-  emit('submit', payload, props.mode);
+  const imageChange: AccountImageChange = image.blob
+    ? { kind: 'set', blob: image.blob }
+    : image.removed && loaded.value?.imageVersion
+      ? { kind: 'remove' }
+      : { kind: 'keep' };
+  emit('submit', payload, props.mode, imageChange);
 }
 
 function handleClose() {
   emit('close');
 }
+
+async function onImagePicked(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  image.error = '';
+  try {
+    const blob = await prepareAccountImage(file);
+    if (image.url) URL.revokeObjectURL(image.url);
+    image.blob = blob;
+    image.url = URL.createObjectURL(blob);
+  } catch (err: unknown) {
+    const tooLarge = err instanceof AccountImageError && err.reason === 'tooLarge';
+    image.error = tooLarge ? t('accounts.form.image.tooLarge') : t('accounts.form.image.unreadable');
+  }
+}
+
+function removeImage() {
+  if (image.url) URL.revokeObjectURL(image.url);
+  image.blob = null;
+  image.url = null;
+  image.removed = true;
+  image.error = '';
+}
+
+function resetImage() {
+  removeImage();
+  image.removed = false;
+}
+
+onBeforeUnmount(resetImage);
 
 function extractStatus(err: unknown): number | string {
   if (err && typeof err === 'object' && 'response' in err) {

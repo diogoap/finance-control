@@ -9,6 +9,8 @@ export interface Account {
   enabled: boolean;
   icon?: string | null;
   color?: string | null;
+  /** Set by the server when an image is uploaded; never sent back by the form. */
+  imageVersion?: string | null;
   currency_id: string;
   user_id?: string;
   _currency?: { _id: string; currencyCode: string } | null;
@@ -37,8 +39,9 @@ export function useAccounts() {
     return data;
   }
 
-  async function create(account: NewAccount) {
-    await api.post('/accounts', account);
+  async function create(account: NewAccount): Promise<string> {
+    const { data } = await api.post<{ _id: string }>('/accounts', account);
+    return data._id;
   }
 
   async function update(account: Account) {

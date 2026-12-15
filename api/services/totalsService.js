@@ -313,6 +313,7 @@ function calculateAccountsBalace(accountList, totals, status, previousAccountLis
             enabled: account.enabled,
             icon: account.icon,
             color: account.color,
+            imageVersion: account.imageVersion,
             currency_id: account.currency_id,
             _currency: account._currency,
         };

@@ -13,6 +13,7 @@ export interface Account {
   currency_id?: string;
   icon?: string | null;
   color?: string | null;
+  imageVersion?: string | null;
 }
 
 export interface CategoryRef {

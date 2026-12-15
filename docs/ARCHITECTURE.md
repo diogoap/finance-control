@@ -61,12 +61,13 @@ flowchart TB
     subgraph services[api/services - business logic]
         utilsService[utilsService<br/>ensureAuth, ensureAuthAdmin,<br/>ensureObjectUser]
         usersService
-        domainServices[accounts / categories / expenses /<br/>incomes / transfers / loans /<br/>currencies / totals / generator]
+        domainServices[accounts / accountImages / categories /<br/>expenses / incomes / transfers / loans /<br/>currencies / totals / generator]
     end
 
     subgraph models[api/models - Mongoose schemas]
         usersModel
         accountsModel
+        accountImagesModel
         categoriesModel
         expensesModel
         incomesModel
@@ -128,6 +129,7 @@ Notes:
 - Every domain document carries a `user_id`; ownership is enforced by `utilsService.ensureObjectUser` before mutating endpoints.
 - `expense.detail` / `income.detail` are embedded line-item arrays, allowing a single transaction to split across categories.
 - Accounts and categories use a soft-delete (active flag) rather than removing rows.
+- An account's uploaded logo lives in its own `AccountImage` document (one per account, a small PNG/JPEG/WebP). The account only stores `imageVersion`, because accounts are copied into every expense, income, transfer and loan the API returns.
 
 ## Authentication flow
 

@@ -8,6 +8,7 @@ export interface AccountTotal {
   enabled: boolean;
   icon?: string | null;
   color?: string | null;
+  imageVersion?: string | null;
   initialBalance: number;
   actualBalance: number;
   currency_id?: string;

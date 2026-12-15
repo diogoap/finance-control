@@ -31,6 +31,7 @@ export interface AccountLook {
   name?: string;
   icon?: string | null;
   color?: string | null;
+  imageVersion?: string | null;
 }
 
 export interface AccountIconOption {
