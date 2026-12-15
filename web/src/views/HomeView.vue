@@ -20,10 +20,22 @@
     </div>
 
     <div class="mb-4 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-      <KpiCard :label="$t('ui.home.income')" icon="pi pi-arrow-down-left" tone="positive" :loading="loading">
+      <KpiCard
+        :label="$t('ui.home.income')"
+        icon="pi pi-arrow-down-left"
+        tone="positive"
+        :loading="loading"
+        :to="{ name: 'incomes' }"
+      >
         <MoneyAmount :value="bucket.totalIncomes" />
       </KpiCard>
-      <KpiCard :label="$t('ui.home.expenses')" icon="pi pi-arrow-up-right" tone="negative" :loading="loading">
+      <KpiCard
+        :label="$t('ui.home.expenses')"
+        icon="pi pi-arrow-up-right"
+        tone="negative"
+        :loading="loading"
+        :to="{ name: 'expenses' }"
+      >
         <MoneyAmount :value="bucket.totalExpenses" />
         <template v-if="spentShare !== null" #hint>
           {{ $t('ui.home.ofIncome', { pct: spentShare }) }}
@@ -50,12 +62,14 @@
           type="Despesa"
           :categories="bucket.categories"
           :loading="loading"
+          :to="{ name: 'expenses' }"
         />
         <CategoryBreakdown
           :title="$t('ui.home.incomeByCategory')"
           type="Receita"
           :categories="bucket.categories"
           :loading="loading"
+          :to="{ name: 'incomes' }"
         />
       </div>
       <AccountsCard :accounts="bucket.accounts" :loading="loading" class="lg:self-start" />
