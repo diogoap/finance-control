@@ -322,7 +322,7 @@ export default {
         upload: 'Upload image',
         replace: 'Replace image',
         remove: 'Remove image',
-        hint: 'Optional. Cropped to a square and shown instead of the icon.',
+        hint: 'Optional. Shrunk to fit the circle, never cut off, and shown instead of the icon.',
         unreadable: "This file couldn't be opened as an image.",
         tooLarge: 'Choose an image smaller than 10 MB.',
       },

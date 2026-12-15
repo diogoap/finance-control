@@ -322,7 +322,7 @@ export default {
         upload: 'Enviar imagem',
         replace: 'Trocar imagem',
         remove: 'Remover imagem',
-        hint: 'Opcional. Recortada em quadrado e exibida no lugar do ícone.',
+        hint: 'Opcional. Reduzida para caber no círculo, sem cortes, e exibida no lugar do ícone.',
         unreadable: 'Não foi possível abrir este arquivo como imagem.',
         tooLarge: 'Escolha uma imagem com menos de 10 MB.',
       },

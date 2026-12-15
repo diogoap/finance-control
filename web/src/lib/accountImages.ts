@@ -64,9 +64,10 @@ export async function removeAccountImage(accountId: string): Promise<void> {
 }
 
 /**
- * Crops the picked file to a centred square and shrinks it to 128x128 WebP (PNG where the
- * browser can't encode WebP). Anything the browser can open works, including SVG and phone
- * photo formats; the server only ever receives the re-encoded raster image.
+ * Shrinks the picked file so all of it fits inside the round badge, centred on a 128x128
+ * WebP (PNG where the browser can't encode WebP). Nothing is cropped, whatever its size or
+ * shape. Anything the browser can open works, including SVG and phone photo formats; the
+ * server only ever receives the re-encoded raster image.
  */
 export async function prepareAccountImage(file: File): Promise<Blob> {
   if (file.size > MAX_INPUT_BYTES) throw new AccountImageError('tooLarge');
@@ -76,13 +77,21 @@ export async function prepareAccountImage(file: File): Promise<Blob> {
     const img = await decode(source);
     const width = img.naturalWidth || IMAGE_SIZE;
     const height = img.naturalHeight || IMAGE_SIZE;
-    const side = Math.min(width, height);
+    // The badge is a circle, so the image's diagonal (not just its sides) must fit inside it.
+    const scale = IMAGE_SIZE / Math.hypot(width, height);
+    const drawWidth = width * scale;
+    const drawHeight = height * scale;
     canvas.width = IMAGE_SIZE;
     canvas.height = IMAGE_SIZE;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new AccountImageError('unreadable');
+    const background = solidCornerColor(img);
+    if (background) {
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, IMAGE_SIZE, IMAGE_SIZE);
+    }
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, (width - side) / 2, (height - side) / 2, side, side, 0, 0, IMAGE_SIZE, IMAGE_SIZE);
+    ctx.drawImage(img, (IMAGE_SIZE - drawWidth) / 2, (IMAGE_SIZE - drawHeight) / 2, drawWidth, drawHeight);
   } finally {
     URL.revokeObjectURL(source);
   }
@@ -92,6 +101,36 @@ export async function prepareAccountImage(file: File): Promise<Blob> {
   const png = await toBlob(canvas, 'image/png');
   if (!png) throw new AccountImageError('unreadable');
   return png;
+}
+
+/**
+ * When all four corners share one opaque colour (a logo on a plain background), that colour
+ * fills the rest of the badge so the logo doesn't sit in a visible box. Transparent images
+ * keep their transparency and show the account colour behind them.
+ */
+function solidCornerColor(img: HTMLImageElement): string | null {
+  const size = 16;
+  const sample = document.createElement('canvas');
+  sample.width = size;
+  sample.height = size;
+  const ctx = sample.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  try {
+    ctx.drawImage(img, 0, 0, size, size);
+    const corners = [
+      [0, 0],
+      [size - 1, 0],
+      [0, size - 1],
+      [size - 1, size - 1],
+    ].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
+    if (corners.some((c) => c[3] < 250)) return null;
+    const [r, g, b] = corners[0];
+    const alike = corners.every((c) => Math.abs(c[0] - r) <= 12 && Math.abs(c[1] - g) <= 12 && Math.abs(c[2] - b) <= 12);
+    return alike ? `rgb(${r}, ${g}, ${b})` : null;
+  } catch {
+    // Some browsers refuse to read pixels back from certain images (e.g. SVG); skip the fill.
+    return null;
+  }
 }
 
 function decode(url: string): Promise<HTMLImageElement> {
