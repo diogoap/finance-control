@@ -44,7 +44,7 @@
       <KpiCard :label="$t('ui.home.periodBalance')" icon="pi pi-chart-line" :loading="loading">
         <MoneyAmount :value="bucket.partialBalance" tone="auto" />
         <template #hint>
-          {{ $t('ui.home.previousBalance') }} <MoneyAmount :value="bucket.previousBalance" />
+          {{ otherModeLabel }} <MoneyAmount :value="otherBucket.partialBalance" />
         </template>
       </KpiCard>
       <KpiCard :label="$t('ui.home.finalBalance')" icon="pi pi-wallet" featured :loading="loading">
@@ -105,12 +105,14 @@ const modeOptions = computed(() => [
   { value: 'actual', label: t('ui.home.actual') },
 ]);
 
-// Forecast = every entry in the period; Actual = only paid / received ones.
-const bucket = computed(() => {
-  const current = totals.value?.current;
-  if (!current) return emptyBucket();
-  return mode.value === 'forecast' ? current.all : current.completed;
-});
+const bucket = computed(() => bucketFor(mode.value));
+
+// The Period balance card also shows the other mode's figure, so both can be compared.
+const otherMode = computed<Mode>(() => (mode.value === 'forecast' ? 'actual' : 'forecast'));
+const otherBucket = computed(() => bucketFor(otherMode.value));
+const otherModeLabel = computed(() =>
+  otherMode.value === 'forecast' ? t('ui.home.forecast') : t('ui.home.actual'),
+);
 
 const spentShare = computed(() => {
   const income = bucket.value.totalIncomes;
@@ -126,6 +128,13 @@ watch(mode, (value) => {
     // storage unavailable (private mode): the choice just isn't remembered
   }
 });
+
+// Forecast = every entry in the period; Actual = only paid / received ones.
+function bucketFor(value: Mode) {
+  const current = totals.value?.current;
+  if (!current) return emptyBucket();
+  return value === 'forecast' ? current.all : current.completed;
+}
 
 function readMode(): Mode {
   try {
