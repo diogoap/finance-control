@@ -563,11 +563,16 @@ export default {
       expensesByCategory: 'Expenses by category',
       incomeByCategory: 'Income by category',
       accounts: 'Accounts',
-      noAccounts: 'No active accounts yet.',
       noData: 'No entries in this period.',
       showAll: 'Show all ({count})',
       showLess: 'Show less',
       ofIncome: '{pct}% of income',
+    },
+    accountBalances: {
+      title: 'Account balances',
+      actualHint: 'Only paid and received entries, up to the end of the period.',
+      forecastHint: 'All entries up to the end of the period, paid or not.',
+      noAccounts: 'No active accounts yet.',
       totals: 'Totals',
     },
     login: {

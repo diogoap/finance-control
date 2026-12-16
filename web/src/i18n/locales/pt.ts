@@ -563,11 +563,16 @@ export default {
       expensesByCategory: 'Despesas por categoria',
       incomeByCategory: 'Receitas por categoria',
       accounts: 'Contas',
-      noAccounts: 'Nenhuma conta ativa ainda.',
       noData: 'Nenhum lançamento no período.',
       showAll: 'Ver todas ({count})',
       showLess: 'Ver menos',
       ofIncome: '{pct}% das receitas',
+    },
+    accountBalances: {
+      title: 'Saldos das contas',
+      actualHint: 'Somente lançamentos pagos e recebidos, até o fim do período.',
+      forecastHint: 'Todos os lançamentos até o fim do período, pagos ou não.',
+      noAccounts: 'Nenhuma conta ativa ainda.',
       totals: 'Totais',
     },
     login: {
