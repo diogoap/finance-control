@@ -559,7 +559,6 @@ export default {
       expenses: 'Despesas',
       periodBalance: 'Saldo do período',
       finalBalance: 'Saldo final',
-      previousBalance: 'Saldo anterior',
       loans: 'Empréstimos',
       expensesByCategory: 'Despesas por categoria',
       incomeByCategory: 'Receitas por categoria',
