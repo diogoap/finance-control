@@ -8,6 +8,7 @@
       <template #summary>
         <span>{{ $t('ui.list.balance') }}</span>
         <MoneyAmount :value="balance" tone="auto" class="font-semibold" />
+        <AccountBalancesButton :begin="begin" :end="end" class="-ml-2" />
       </template>
       <template #actions>
         <Button
@@ -204,6 +205,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountBalancesButton from '../components/ui/AccountBalancesButton.vue';
 import AccountIcons from '../components/ui/AccountIcons.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import PeriodSwitcher from '../components/ui/PeriodSwitcher.vue';

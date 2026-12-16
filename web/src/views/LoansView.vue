@@ -4,6 +4,7 @@
       <template #summary>
         <span>{{ $t('ui.list.balance') }} · {{ currentMonthLabel }}</span>
         <MoneyAmount :value="balance" tone="auto" class="font-semibold" />
+        <AccountBalancesButton :begin="currentMonth.begin" :end="currentMonth.end" class="-ml-2" />
       </template>
     </PageHeader>
 
@@ -155,6 +156,7 @@ import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
 import ToolbarSearch from '../components/ToolbarSearch.vue';
+import AccountBalancesButton from '../components/ui/AccountBalancesButton.vue';
 import AccountIcon from '../components/ui/AccountIcon.vue';
 import PageHeader from '../components/ui/PageHeader.vue';
 import MoneyAmount from '../components/ui/MoneyAmount.vue';
@@ -167,7 +169,7 @@ import { useLoans, type Loan, type LoanFormPayload } from '../composables/useLoa
 import { useIsMobile } from '../composables/useIsMobile';
 import { pageSize } from '../composables/usePagination';
 import { useSearchFilter } from '../composables/useSearchFilter';
-import { formatShortDate } from '../lib/dateUtils';
+import { formatShortDate, getActualMonth } from '../lib/dateUtils';
 import { formatLocale } from '../lib/userLocale';
 import { loanStatus } from '../lib/statusTags';
 import LoanFormDialog from './loans/LoanFormDialog.vue';
@@ -219,6 +221,7 @@ const emptyTitle = computed(() => (searchTerm.value ? t('ui.list.noResults') : t
 const currentMonthLabel = computed(() =>
   new Intl.DateTimeFormat(formatLocale.value, { month: 'long', year: 'numeric' }).format(new Date()),
 );
+const currentMonth = getActualMonth();
 
 onMounted(load);
 watch(listPaid, load);
