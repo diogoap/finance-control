@@ -4,6 +4,13 @@ var usersService = require('./usersService');
 var usersApiAdminEmail = process.env.USERS_API_ADMIN_EMAIL;
 
 var sendError = function (res, error, status) {
+	// A second error for a request that already got a response is a bug, but
+	// throwing here (usually inside a promise handler) would stop the server.
+	if (res.headersSent) {
+		console.error('sendError after the response was sent ==> ', error);
+		return;
+	}
+
 	var statusCode = status || 500;
 	var safeMessage;
 
