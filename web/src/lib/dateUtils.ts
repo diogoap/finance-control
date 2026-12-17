@@ -69,6 +69,22 @@ export function getEndOfYear(actualDate: Date | null | undefined): DateRange {
   return { begin: new Date(y, 11, 1), end: new Date(y, 12, 0) };
 }
 
+/**
+ * Due date `offset` months after `firstMonth` on the given day, or on the last day of shorter months.
+ * Same rule as the server's generator (api/services/generatorService.js).
+ */
+export function monthlyDueDate(firstMonth: Date, offset: number, day: number): Date {
+  const y = firstMonth.getFullYear();
+  const m = firstMonth.getMonth() + offset;
+  return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()));
+}
+
+/** Monthly entries start the month after `from` and fill the rest of that year (all 12 months from January). */
+export function defaultMonthlySchedule(from: Date): { firstMonth: Date; count: number } {
+  const firstMonth = new Date(from.getFullYear(), from.getMonth() + 1, 1);
+  return { firstMonth, count: 12 - firstMonth.getMonth() };
+}
+
 export function isLatePayment(isOpen: boolean, dueDate: string | Date): boolean {
   if (!isOpen) return false;
   const now = new Date();

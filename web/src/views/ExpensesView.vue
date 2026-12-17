@@ -182,8 +182,9 @@
       @load-error="onLoadError"
     />
 
-    <GeneratorFormDialog
+    <GeneratorDialog
       :visible="generatorVisible"
+      kind="expense"
       @submit="onGeneratorSubmit"
       @close="generatorVisible = false"
       @load-error="onLoadError"
@@ -233,9 +234,9 @@ import { useSearchFilter } from '../composables/useSearchFilter';
 import { accountsOf } from '../lib/accountIcons';
 import { formatShortDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
+import GeneratorDialog from '../components/GeneratorDialog.vue';
 import RepeatEntryDialog from '../components/RepeatEntryDialog.vue';
 import ExpenseFormDialog from './expenses/ExpenseFormDialog.vue';
-import GeneratorFormDialog from './expenses/GeneratorFormDialog.vue';
 
 const toast = useToast();
 const confirm = useConfirm();
