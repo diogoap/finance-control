@@ -82,6 +82,7 @@ export default {
       edit: 'Edit',
       delete: 'Delete',
       clone: 'Clone',
+      repeat: 'Repeat',
       pay: 'Pay',
     },
     confirm: {
@@ -130,6 +131,11 @@ export default {
       },
       installmentInDescription: 'Insert installment number into description',
     },
+    repeat: {
+      title: 'Repeat expense',
+      summaryOne: 'Creates 1 expense on {first}.',
+      summaryMany: 'Creates {count} expenses, one a month, from {first} to {last}.',
+    },
   },
 
   incomes: {
@@ -150,6 +156,7 @@ export default {
       edit: 'Edit',
       delete: 'Delete',
       clone: 'Clone',
+      repeat: 'Repeat',
       receive: 'Receive',
     },
     confirm: {
@@ -196,6 +203,11 @@ export default {
         specificDay: 'Specific day',
       },
       installmentInDescription: 'Insert installment number into description',
+    },
+    repeat: {
+      title: 'Repeat income',
+      summaryOne: 'Creates 1 income on {first}.',
+      summaryMany: 'Creates {count} incomes, one a month, from {first} to {last}.',
     },
   },
 
@@ -574,6 +586,15 @@ export default {
       forecastHint: 'All entries up to the end of the period, paid or not.',
       noAccounts: 'No active accounts yet.',
       totals: 'Totals',
+    },
+    repeat: {
+      fields: {
+        firstMonth: 'First month',
+        copies: 'Number of copies',
+        day: 'Day of the month',
+      },
+      dayHint: 'Shorter months use their last day.',
+      splitHint: 'Split into {count} lines. Each line keeps its account, category and amount.',
     },
     login: {
       title: 'Sign in',
