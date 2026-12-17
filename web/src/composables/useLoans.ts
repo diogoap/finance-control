@@ -82,6 +82,10 @@ export function useLoans() {
     await api.patch(`/loans/${id}?pay=true`);
   }
 
+  async function unpay(id: string): Promise<void> {
+    await api.patch(`/loans/${id}?pay=false`);
+  }
+
   return {
     rows,
     loading,
@@ -93,5 +97,6 @@ export function useLoans() {
     update,
     remove,
     pay,
+    unpay,
   };
 }

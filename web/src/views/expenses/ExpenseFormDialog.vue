@@ -397,6 +397,12 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       visible: row.status === 'Em aberto',
       command: () => payDetailFor(row._key ?? null),
     },
+    {
+      label: t('common.actions.undoPayment'),
+      icon: 'pi pi-undo',
+      visible: row.status === 'Pago',
+      command: () => unpayDetailFor(row._key ?? null),
+    },
     { label: t('common.actions.clone'), icon: 'pi pi-clone', command: () => openDetail('clone', row) },
     { separator: true },
     {
@@ -603,10 +609,18 @@ function confirmDeleteDetailFor(key: string | null) {
 }
 
 function payDetailFor(key: string | null) {
+  setDetailStatus(key, 'Pago');
+}
+
+function unpayDetailFor(key: string | null) {
+  setDetailStatus(key, 'Em aberto');
+}
+
+function setDetailStatus(key: string | null, status: ExpenseStatus) {
   if (!key) return;
   const idx = form.detail.findIndex((d) => d._key === key);
   if (idx >= 0) {
-    form.detail[idx] = { ...form.detail[idx], status: 'Pago' };
+    form.detail[idx] = { ...form.detail[idx], status };
   }
   recomputeTotals();
 }

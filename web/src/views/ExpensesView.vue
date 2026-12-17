@@ -244,7 +244,7 @@ const { t } = useI18n();
 const { isMobile } = useIsMobile();
 const { begin, end } = usePeriod();
 
-const { rows, loading, balance, fetchAll: fetchExpenses, create, update, remove, pay } = useExpenses();
+const { rows, loading, balance, fetchAll: fetchExpenses, create, update, remove, pay, unpay } = useExpenses();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
@@ -274,6 +274,12 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       icon: 'pi pi-check-circle',
       visible: row.status === 'Em aberto',
       command: () => confirmPayFor(row._id),
+    },
+    {
+      label: t('expenses.menu.unpay'),
+      icon: 'pi pi-undo',
+      visible: row.status === 'Pago',
+      command: () => confirmUnpayFor(row._id),
     },
     { label: t('expenses.menu.clone'), icon: 'pi pi-clone', command: () => openExpense('clone', row._id) },
     { label: t('expenses.menu.repeat'), icon: 'pi pi-calendar-plus', command: () => openRepeat(row) },
@@ -314,6 +320,12 @@ function quickActions(row: Expense): RowAction[] {
       label: t('expenses.menu.pay'),
       visible: row.status === 'Em aberto',
       run: () => confirmPayFor(row._id),
+    },
+    {
+      icon: 'pi pi-undo',
+      label: t('expenses.menu.unpay'),
+      visible: row.status === 'Pago',
+      run: () => confirmUnpayFor(row._id),
     },
     { icon: 'pi pi-pencil', label: t('expenses.menu.edit'), run: () => openExpense('edit', row._id) },
   ];
@@ -403,6 +415,25 @@ function confirmPayFor(id: string) {
       try {
         await pay(id);
         toast.add({ severity: 'success', summary: t('expenses.success.paid'), life: 4000 });
+        await fetchAll();
+      } catch (err) {
+        onSaveError(extractStatus(err));
+      }
+    },
+  });
+}
+
+function confirmUnpayFor(id: string) {
+  confirm.require({
+    message: t('expenses.confirm.unpayMessage'),
+    header: t('expenses.confirm.unpayHeader'),
+    icon: 'pi pi-undo',
+    rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
+    acceptProps: { label: t('common.actions.undoPayment') },
+    accept: async () => {
+      try {
+        await unpay(id);
+        toast.add({ severity: 'success', summary: t('expenses.success.unpaid'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));

@@ -104,6 +104,10 @@ export function useExpenses() {
     await api.patch(`/expenses/${id}?pay=true`);
   }
 
+  async function unpay(id: string): Promise<void> {
+    await api.patch(`/expenses/${id}?pay=false`);
+  }
+
   return {
     rows,
     loading,
@@ -114,5 +118,6 @@ export function useExpenses() {
     update,
     remove,
     pay,
+    unpay,
   };
 }

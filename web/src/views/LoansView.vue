@@ -179,7 +179,7 @@ const confirm = useConfirm();
 const { t } = useI18n();
 const { isMobile } = useIsMobile();
 
-const { rows, loading, listPaid, balance, fetchAll, create, update, remove, pay } = useLoans();
+const { rows, loading, listPaid, balance, fetchAll, create, update, remove, pay, unpay } = useLoans();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
@@ -202,6 +202,12 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       icon: 'pi pi-check-circle',
       visible: row.status === 'Em aberto',
       command: () => confirmSettleFor(row._id),
+    },
+    {
+      label: t('loans.menu.unsettle'),
+      icon: 'pi pi-undo',
+      visible: row.status === 'Quitado',
+      command: () => confirmUnsettleFor(row._id),
     },
     { label: t('loans.menu.clone'), icon: 'pi pi-clone', command: () => openLoan('clone', row._id) },
     { separator: true },
@@ -241,6 +247,12 @@ function quickActions(row: Loan): RowAction[] {
       label: t('loans.menu.settle'),
       visible: row.status === 'Em aberto',
       run: () => confirmSettleFor(row._id),
+    },
+    {
+      icon: 'pi pi-undo',
+      label: t('loans.menu.unsettle'),
+      visible: row.status === 'Quitado',
+      run: () => confirmUnsettleFor(row._id),
     },
     { icon: 'pi pi-pencil', label: t('loans.menu.edit'), run: () => openLoan('edit', row._id) },
   ];
@@ -313,6 +325,25 @@ function confirmSettleFor(id: string) {
       try {
         await pay(id);
         toast.add({ severity: 'success', summary: t('loans.success.settled'), life: 4000 });
+        await fetchAll();
+      } catch (err) {
+        onSaveError(extractStatus(err));
+      }
+    },
+  });
+}
+
+function confirmUnsettleFor(id: string) {
+  confirm.require({
+    message: t('loans.confirm.unsettleMessage'),
+    header: t('loans.confirm.unsettleHeader'),
+    icon: 'pi pi-undo',
+    rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
+    acceptProps: { label: t('common.actions.undoSettlement') },
+    accept: async () => {
+      try {
+        await unpay(id);
+        toast.add({ severity: 'success', summary: t('loans.success.unsettled'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));

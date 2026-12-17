@@ -227,7 +227,7 @@ const { t } = useI18n();
 const { isMobile } = useIsMobile();
 const { begin, end } = usePeriod();
 
-const { rows, loading, balance, fetchAll: fetchIncomes, create, update, remove, receive } = useIncomes();
+const { rows, loading, balance, fetchAll: fetchIncomes, create, update, remove, receive, unreceive } = useIncomes();
 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
@@ -257,6 +257,12 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       icon: 'pi pi-check-circle',
       visible: row.status === 'Em aberto',
       command: () => confirmReceiveFor(row._id),
+    },
+    {
+      label: t('incomes.menu.unreceive'),
+      icon: 'pi pi-undo',
+      visible: row.status === 'Recebido',
+      command: () => confirmUnreceiveFor(row._id),
     },
     { label: t('incomes.menu.clone'), icon: 'pi pi-clone', command: () => openIncome('clone', row._id) },
     { label: t('incomes.menu.repeat'), icon: 'pi pi-calendar-plus', command: () => openRepeat(row) },
@@ -297,6 +303,12 @@ function quickActions(row: Income): RowAction[] {
       label: t('incomes.menu.receive'),
       visible: row.status === 'Em aberto',
       run: () => confirmReceiveFor(row._id),
+    },
+    {
+      icon: 'pi pi-undo',
+      label: t('incomes.menu.unreceive'),
+      visible: row.status === 'Recebido',
+      run: () => confirmUnreceiveFor(row._id),
     },
     { icon: 'pi pi-pencil', label: t('incomes.menu.edit'), run: () => openIncome('edit', row._id) },
   ];
@@ -386,6 +398,25 @@ function confirmReceiveFor(id: string) {
       try {
         await receive(id);
         toast.add({ severity: 'success', summary: t('incomes.success.received'), life: 4000 });
+        await fetchAll();
+      } catch (err) {
+        onSaveError(extractStatus(err));
+      }
+    },
+  });
+}
+
+function confirmUnreceiveFor(id: string) {
+  confirm.require({
+    message: t('incomes.confirm.unreceiveMessage'),
+    header: t('incomes.confirm.unreceiveHeader'),
+    icon: 'pi pi-undo',
+    rejectProps: { label: t('common.actions.cancel'), severity: 'secondary', text: true },
+    acceptProps: { label: t('common.actions.undoReceipt') },
+    accept: async () => {
+      try {
+        await unreceive(id);
+        toast.add({ severity: 'success', summary: t('incomes.success.unreceived'), life: 4000 });
         await fetchAll();
       } catch (err) {
         onSaveError(extractStatus(err));
