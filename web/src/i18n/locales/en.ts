@@ -78,6 +78,7 @@ export default {
       paidAmount: 'Paid amount',
     },
     searchPlaceholder: 'Search...',
+    directDebit: 'Direct debit',
     menu: {
       edit: 'Edit',
       delete: 'Delete',
@@ -102,7 +103,6 @@ export default {
       addTitle: 'Add expense',
       editTitle: 'Edit expense',
       cloneTitle: 'Clone expense',
-      scheduledPayment: 'Scheduled payment',
       detailTable: {
         empty: 'No detail added.',
       },
@@ -529,7 +529,6 @@ export default {
       settled: 'Settled',
       active: 'Active',
       inactive: 'Inactive',
-      scheduled: 'Auto-pay',
     },
     list: {
       entries: '{count} entries',

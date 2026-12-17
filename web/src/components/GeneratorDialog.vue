@@ -119,7 +119,7 @@
 
       <div v-if="kind === 'expense'" class="flex items-center gap-2">
         <Checkbox v-model="form.scheduledPayment" inputId="genScheduledPayment" binary />
-        <label for="genScheduledPayment" class="text-sm">{{ $t('expenses.form.scheduledPayment') }}</label>
+        <label for="genScheduledPayment" class="text-sm">{{ $t('expenses.directDebit') }}</label>
       </div>
 
       <div class="flex flex-col gap-1">

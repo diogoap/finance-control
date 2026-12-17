@@ -55,8 +55,8 @@
               <i
                 v-if="data.scheduledPayment"
                 class="pi pi-sync shrink-0 text-[11px] text-muted-color"
-                :aria-label="$t('ui.status.scheduled')"
-                v-tooltip.top="$t('ui.status.scheduled')"
+                :aria-label="$t('expenses.directDebit')"
+                v-tooltip.top="$t('expenses.directDebit')"
               />
             </span>
           </template>
@@ -159,7 +159,7 @@
                 v-if="row.scheduledPayment"
                 tone="neutral"
                 icon="pi pi-sync"
-                :label="$t('ui.status.scheduled')"
+                :label="$t('expenses.directDebit')"
                 icon-only
               />
               <StatusTag v-bind="statusOf(row)" />

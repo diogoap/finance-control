@@ -39,7 +39,7 @@
               inputId="expenseScheduledPayment"
               binary
             />
-            <label for="expenseScheduledPayment" class="text-sm">{{ $t('expenses.form.scheduledPayment') }}</label>
+            <label for="expenseScheduledPayment" class="text-sm">{{ $t('expenses.directDebit') }}</label>
           </div>
         </div>
       </div>

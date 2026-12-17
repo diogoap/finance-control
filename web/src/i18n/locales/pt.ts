@@ -78,6 +78,7 @@ export default {
       paidAmount: 'Valor pago',
     },
     searchPlaceholder: 'Pesquisar...',
+    directDebit: 'Débito automático',
     menu: {
       edit: 'Editar',
       delete: 'Excluir',
@@ -102,7 +103,6 @@ export default {
       addTitle: 'Adicionar despesa',
       editTitle: 'Editar despesa',
       cloneTitle: 'Clonar despesa',
-      scheduledPayment: 'Pagamento agendado',
       detailTable: {
         empty: 'Nenhum detalhe adicionado.',
       },
@@ -529,7 +529,6 @@ export default {
       settled: 'Quitado',
       active: 'Ativo',
       inactive: 'Inativo',
-      scheduled: 'Débito automático',
     },
     list: {
       entries: '{count} lançamentos',
