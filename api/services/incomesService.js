@@ -174,7 +174,7 @@ module.exports = {
         var incomePromisse = Incomes.findById(id);
         incomePromisse.then(function (income) {
             if (income == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             var categoriesPromisse = Categories.find().exec();
