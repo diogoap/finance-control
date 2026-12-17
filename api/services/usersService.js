@@ -19,7 +19,7 @@ function getUser(queryFilter, callbackSuccess, callbackError) {
 
     usersPromisse.then(function (users) {
         if ((users == undefined) || (users.length == 0)) {
-            callbackError('not found', 404);
+            return callbackError('not found', 404);
         }
 
         callbackSuccess(users[0]);

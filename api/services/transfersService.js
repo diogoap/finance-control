@@ -67,7 +67,7 @@ module.exports = {
 
         transfersPromisse.then(function (transfer) {
             if (transfer == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             var accountsPromisse = Accounts.find().exec();
