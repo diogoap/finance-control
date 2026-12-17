@@ -119,20 +119,14 @@ export default {
     generator: {
       title: 'Gerar despesas',
       fields: {
-        startDate: 'Data inicial',
         installments: 'Número de parcelas',
-        dueDateType: 'Vencimento',
-        day: 'Dia',
-      },
-      dueDateOptions: {
-        firstDay: 'Primeiro dia do mês',
-        lastDay: 'Último dia do mês',
-        specificDay: 'Dia específico',
       },
       installmentInDescription: 'Inserir o número da parcela na descrição',
     },
     repeat: {
       title: 'Repetir despesa',
+    },
+    schedule: {
       summaryOne: 'Cria 1 despesa em {first}.',
       summaryMany: 'Cria {count} despesas, uma por mês, de {first} a {last}.',
     },
@@ -192,20 +186,14 @@ export default {
     generator: {
       title: 'Gerar receitas',
       fields: {
-        startDate: 'Data inicial',
         installments: 'Número de parcelas',
-        dueDateType: 'Vencimento',
-        day: 'Dia',
-      },
-      dueDateOptions: {
-        firstDay: 'Primeiro dia do mês',
-        lastDay: 'Último dia do mês',
-        specificDay: 'Dia específico',
       },
       installmentInDescription: 'Inserir o número da parcela na descrição',
     },
     repeat: {
       title: 'Repetir receita',
+    },
+    schedule: {
       summaryOne: 'Cria 1 receita em {first}.',
       summaryMany: 'Cria {count} receitas, uma por mês, de {first} a {last}.',
     },
@@ -587,13 +575,17 @@ export default {
       noAccounts: 'Nenhuma conta ativa ainda.',
       totals: 'Totais',
     },
-    repeat: {
+    schedule: {
       fields: {
         firstMonth: 'Primeiro mês',
-        copies: 'Número de cópias',
         day: 'Dia do mês',
       },
       dayHint: 'Meses mais curtos usam o último dia.',
+    },
+    repeat: {
+      fields: {
+        copies: 'Número de cópias',
+      },
       splitHint: 'Dividida em {count} linhas. Cada linha mantém a conta, a categoria e o valor.',
     },
     login: {

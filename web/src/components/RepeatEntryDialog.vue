@@ -38,55 +38,14 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-12 gap-3">
-        <div class="col-span-12 sm:col-span-5 flex flex-col gap-1">
-          <label for="repeatFirstMonth" class="text-sm font-medium">{{ $t('ui.repeat.fields.firstMonth') }}</label>
-          <DatePicker
-            input-id="repeatFirstMonth"
-            fluid
-            v-model="form.firstMonth"
-            view="month"
-            date-format="mm/yy"
-            show-icon
-            :invalid="submitted && !!errors.firstMonth"
-          />
-          <small v-if="submitted && errors.firstMonth" class="text-negative">{{ errors.firstMonth }}</small>
-        </div>
-        <div class="col-span-6 sm:col-span-4 flex flex-col gap-1">
-          <label for="repeatCopies" class="text-sm font-medium">{{ $t('ui.repeat.fields.copies') }}</label>
-          <InputNumber
-            input-id="repeatCopies"
-            fluid
-            v-model="form.installments"
-            :min="1"
-            :max="999"
-            :use-grouping="false"
-            :invalid="submitted && !!errors.installments"
-          />
-          <small v-if="submitted && errors.installments" class="text-negative">{{ errors.installments }}</small>
-        </div>
-        <div class="col-span-6 sm:col-span-3 flex flex-col gap-1">
-          <label for="repeatDay" class="text-sm font-medium">{{ $t('ui.repeat.fields.day') }}</label>
-          <InputNumber
-            input-id="repeatDay"
-            fluid
-            v-model="form.day"
-            :min="1"
-            :max="31"
-            :use-grouping="false"
-            :invalid="submitted && !!errors.day"
-          />
-          <small v-if="submitted && errors.day" class="text-negative">{{ errors.day }}</small>
-        </div>
-      </div>
-
-      <p v-if="summary" class="m-0 flex items-start gap-2 text-sm text-muted-color">
-        <i class="pi pi-calendar mt-0.5" aria-hidden="true" />
-        <span>
-          {{ summary }}
-          <template v-if="form.day && form.day > 28">{{ $t('ui.repeat.dayHint') }}</template>
-        </span>
-      </p>
+      <MonthlySchedule
+        v-model:first-month="form.firstMonth"
+        v-model:count="form.installments"
+        v-model:day="form.day"
+        :kind="kind"
+        :count-label="$t('ui.repeat.fields.copies')"
+        :errors="submitted ? errors : undefined"
+      />
 
       <div class="border-t border-line" />
 
@@ -191,7 +150,6 @@ import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
-import DatePicker from 'primevue/datepicker';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
 import AccountIcons from './ui/AccountIcons.vue';
@@ -199,10 +157,11 @@ import AccountSelect from './ui/AccountSelect.vue';
 import DateBadge from './ui/DateBadge.vue';
 import MoneyAmount from './ui/MoneyAmount.vue';
 import StatusTag from './ui/StatusTag.vue';
+import MonthlySchedule from './MonthlySchedule.vue';
 import api from '../lib/api';
 import { useReferenceData, type Account, type CategoryRef } from '../composables/useReferenceData';
 import { accountsOf, type AccountLook } from '../lib/accountIcons';
-import { formatShortDate, fromApiDate, toApiDate } from '../lib/dateUtils';
+import { defaultMonthlySchedule, fromApiDate, toApiDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
 import { intlLocale } from '../i18n';
 
@@ -282,31 +241,13 @@ const form = reactive<{
 
 const hasDetail = computed(() => (props.source?.detail.length ?? 0) > 0);
 
-// Same rule as the server: the chosen day, or the last day of shorter months.
-function dueDateAt(offset: number): Date {
-  const first = form.firstMonth as Date;
-  const y = first.getFullYear();
-  const m = first.getMonth() + offset;
-  const lastDay = new Date(y, m + 1, 0).getDate();
-  return new Date(y, m, Math.min(form.day as number, lastDay));
-}
-
-const summary = computed(() => {
-  const count = form.installments ?? 0;
-  if (!form.firstMonth || count < 1 || !form.day || form.day > 31) return '';
-  const first = formatShortDate(toApiDate(dueDateAt(0)));
-  if (count === 1) return t(`${prefix.value}.repeat.summaryOne`, { first });
-  const last = formatShortDate(toApiDate(dueDateAt(count - 1)));
-  return t(`${prefix.value}.repeat.summaryMany`, { count, first, last });
-});
-
 const errors = computed<Record<string, string>>(() => {
   const out: Record<string, string> = {};
-  if (!form.firstMonth) out.firstMonth = t('common.errors.requiredField', { field: t('ui.repeat.fields.firstMonth') });
+  if (!form.firstMonth) out.firstMonth = t('common.errors.requiredField', { field: t('ui.schedule.fields.firstMonth') });
   if (!form.installments || form.installments < 1)
-    out.installments = t('common.errors.requiredField', { field: t('ui.repeat.fields.copies') });
+    out.count = t('common.errors.requiredField', { field: t('ui.repeat.fields.copies') });
   if (!form.day || form.day < 1 || form.day > 31)
-    out.day = t('common.errors.requiredField', { field: t('ui.repeat.fields.day') });
+    out.day = t('common.errors.requiredField', { field: t('ui.schedule.fields.day') });
   const desc = form.description?.trim() ?? '';
   if (!desc) out.description = t('common.errors.requiredField', { field: t('common.fields.description') });
   else if (desc.length < 3)
@@ -335,11 +276,10 @@ watch(
       accounts.value = acc;
       categories.value = cat;
 
-      // Start the month after the original and fill the rest of that year,
-      // so a December entry is repeated for the whole of the next year.
       const due = fromApiDate(source.dueDate);
-      form.firstMonth = new Date(due.getFullYear(), due.getMonth() + 1, 1);
-      form.installments = 12 - form.firstMonth.getMonth();
+      const schedule = defaultMonthlySchedule(due);
+      form.firstMonth = schedule.firstMonth;
+      form.installments = schedule.count;
       form.day = due.getDate();
       form.description = source.description ?? '';
       form.descriptionInstallmentNumber = false;
