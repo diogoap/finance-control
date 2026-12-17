@@ -189,6 +189,16 @@
       @load-error="onLoadError"
       @save-error="onSaveError"
     />
+
+    <RepeatEntryDialog
+      :visible="repeatDialog.visible"
+      kind="expense"
+      :source="repeatDialog.source"
+      @submit="onRepeatSubmit"
+      @close="repeatDialog.visible = false"
+      @load-error="onLoadError"
+      @save-error="onSaveError"
+    />
   </div>
 </template>
 
@@ -223,6 +233,7 @@ import { useSearchFilter } from '../composables/useSearchFilter';
 import { accountsOf } from '../lib/accountIcons';
 import { formatShortDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
+import RepeatEntryDialog from '../components/RepeatEntryDialog.vue';
 import ExpenseFormDialog from './expenses/ExpenseFormDialog.vue';
 import GeneratorFormDialog from './expenses/GeneratorFormDialog.vue';
 
@@ -237,6 +248,11 @@ const { rows, loading, balance, fetchAll: fetchExpenses, create, update, remove,
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
 const generatorVisible = ref(false);
+
+const repeatDialog = reactive<{ visible: boolean; source: Expense | null }>({
+  visible: false,
+  source: null,
+});
 
 const expenseDialog = reactive<{ visible: boolean; mode: 'new' | 'edit' | 'clone'; expenseId: string | null }>({
   visible: false,
@@ -259,6 +275,7 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       command: () => confirmPayFor(row._id),
     },
     { label: t('expenses.menu.clone'), icon: 'pi pi-clone', command: () => openExpense('clone', row._id) },
+    { label: t('expenses.menu.repeat'), icon: 'pi pi-calendar-plus', command: () => openRepeat(row) },
     { separator: true },
     {
       label: t('expenses.menu.delete'),
@@ -340,6 +357,17 @@ async function onExpenseSubmit(payload: ExpenseFormPayload, mode: 'new' | 'edit'
 
 function onGeneratorSubmit() {
   generatorVisible.value = false;
+  toast.add({ severity: 'success', summary: t('expenses.success.generated'), life: 4000 });
+  fetchAll();
+}
+
+function openRepeat(row: Expense) {
+  repeatDialog.source = row;
+  repeatDialog.visible = true;
+}
+
+function onRepeatSubmit() {
+  repeatDialog.visible = false;
   toast.add({ severity: 'success', summary: t('expenses.success.generated'), life: 4000 });
   fetchAll();
 }

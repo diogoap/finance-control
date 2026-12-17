@@ -15,7 +15,7 @@ A personal finance web app for tracking expenses, incomes, transfers and loans a
 
 ## Features
 
-- **Expenses and incomes** with due dates, paid/received status, split lines across categories or accounts, and a generator for recurring entries (rent, salary, instalments).
+- **Expenses and incomes** with due dates, paid/received status, split lines across categories or accounts, and a generator for recurring entries (rent, salary, instalments), either from scratch or by repeating an existing entry every month.
 - **Transfers** between accounts and **loans** you gave or took.
 - **Overview dashboard**: income, expenses, period and final balance, spending by category and balance per account, as a forecast (all entries) or actual (only paid ones).
 - **Multiple accounts and currencies** (EUR, USD, BRL, …).

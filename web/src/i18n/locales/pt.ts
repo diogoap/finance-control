@@ -82,6 +82,7 @@ export default {
       edit: 'Editar',
       delete: 'Excluir',
       clone: 'Clonar',
+      repeat: 'Repetir',
       pay: 'Pagar',
     },
     confirm: {
@@ -130,6 +131,11 @@ export default {
       },
       installmentInDescription: 'Inserir o número da parcela na descrição',
     },
+    repeat: {
+      title: 'Repetir despesa',
+      summaryOne: 'Cria 1 despesa em {first}.',
+      summaryMany: 'Cria {count} despesas, uma por mês, de {first} a {last}.',
+    },
   },
 
   incomes: {
@@ -150,6 +156,7 @@ export default {
       edit: 'Editar',
       delete: 'Excluir',
       clone: 'Clonar',
+      repeat: 'Repetir',
       receive: 'Receber',
     },
     confirm: {
@@ -196,6 +203,11 @@ export default {
         specificDay: 'Dia específico',
       },
       installmentInDescription: 'Inserir o número da parcela na descrição',
+    },
+    repeat: {
+      title: 'Repetir receita',
+      summaryOne: 'Cria 1 receita em {first}.',
+      summaryMany: 'Cria {count} receitas, uma por mês, de {first} a {last}.',
     },
   },
 
@@ -574,6 +586,15 @@ export default {
       forecastHint: 'Todos os lançamentos até o fim do período, pagos ou não.',
       noAccounts: 'Nenhuma conta ativa ainda.',
       totals: 'Totais',
+    },
+    repeat: {
+      fields: {
+        firstMonth: 'Primeiro mês',
+        copies: 'Número de cópias',
+        day: 'Dia do mês',
+      },
+      dayHint: 'Meses mais curtos usam o último dia.',
+      splitHint: 'Dividida em {count} linhas. Cada linha mantém a conta, a categoria e o valor.',
     },
     login: {
       title: 'Entrar',
