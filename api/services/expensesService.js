@@ -158,13 +158,14 @@ function updateExpenseTotal(expense) {
     }
 }
 
-function payExpense(expense) {
-    expense.status = 'Pago';
-    expense.amountPaid = expense.amount;
+function setExpensePaid(expense, paid) {
+    var status = paid ? 'Pago' : 'Em aberto';
+    expense.status = status;
+    expense.amountPaid = paid ? expense.amount : 0;
 
     if ((expense.detail != undefined) && (expense.detail.length > 0)) {
         expense.detail.forEach(function (det) {
-            det.status = 'Pago';
+            det.status = status;
         })
     }
 }
@@ -327,11 +328,12 @@ module.exports = {
         }
     },
 
-    pay: function (id, callbackSuccess, callbackError) {
+    // Marks the expense and all its lines as paid, or back to open.
+    setPaid: function (id, paid, callbackSuccess, callbackError) {
         var expenseFindPromisse = Expenses.findById(id);
         expenseFindPromisse.then(function (expense) {
             if (expense != undefined) {
-                payExpense(expense);
+                setExpensePaid(expense, paid);
 
                 expense.save()
                     .then(function (raw) {

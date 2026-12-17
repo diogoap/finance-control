@@ -100,6 +100,10 @@ export function useIncomes() {
     await api.patch(`/incomes/${id}?receive=true`);
   }
 
+  async function unreceive(id: string): Promise<void> {
+    await api.patch(`/incomes/${id}?receive=false`);
+  }
+
   return {
     rows,
     loading,
@@ -110,5 +114,6 @@ export function useIncomes() {
     update,
     remove,
     receive,
+    unreceive,
   };
 }

@@ -382,6 +382,12 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       visible: row.status === 'Em aberto',
       command: () => receiveDetailFor(row._key ?? null),
     },
+    {
+      label: t('common.actions.undoReceipt'),
+      icon: 'pi pi-undo',
+      visible: row.status === 'Recebido',
+      command: () => unreceiveDetailFor(row._key ?? null),
+    },
     { label: t('common.actions.clone'), icon: 'pi pi-clone', command: () => openDetail('clone', row) },
     { separator: true },
     {
@@ -586,10 +592,18 @@ function confirmDeleteDetailFor(key: string | null) {
 }
 
 function receiveDetailFor(key: string | null) {
+  setDetailStatus(key, 'Recebido');
+}
+
+function unreceiveDetailFor(key: string | null) {
+  setDetailStatus(key, 'Em aberto');
+}
+
+function setDetailStatus(key: string | null, status: IncomeStatus) {
   if (!key) return;
   const idx = form.detail.findIndex((d) => d._key === key);
   if (idx >= 0) {
-    form.detail[idx] = { ...form.detail[idx], status: 'Recebido' };
+    form.detail[idx] = { ...form.detail[idx], status };
   }
   recomputeTotals();
 }

@@ -64,8 +64,8 @@ module.exports = function (app, url) {
         var url_parts = url.parse(req.url, true);
         var query = url_parts.query;
 
-        if (query.pay == 'true') {
-            loansService.pay(req.params.id,
+        if (query.pay == 'true' || query.pay == 'false') {
+            loansService.setSettled(req.params.id, query.pay == 'true',
                 function () {
                     res.json('OK');
                 },
