@@ -64,7 +64,7 @@ module.exports = {
 
         loansPromisse.then(function (loan) {
             if (loan == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             var accountsPromisse = Accounts.find().exec();

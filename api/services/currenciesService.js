@@ -152,7 +152,7 @@ module.exports = {
 
         currenciesPromisse.then(function (currency) {
             if (currency == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             callbackSuccess(currency);

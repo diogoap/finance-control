@@ -43,7 +43,7 @@ module.exports = {
 
         accountsPromisse.then(function (account) {
             if (account == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             var currenciesPromisse = Currencies.find().exec();

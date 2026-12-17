@@ -22,7 +22,7 @@ module.exports = {
 
         categoriesPromisse.then(function (category) {
             if (category == undefined) {
-                callbackError('not found', 404);
+                return callbackError('not found', 404);
             }
 
             callbackSuccess(category);
