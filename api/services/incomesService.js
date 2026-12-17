@@ -157,13 +157,14 @@ function updateIncomeTotal(income) {
     }
 }
 
-function receiveIncome(income) {
-    income.status = 'Recebido';
-    income.amountReceived = income.amount;
+function setIncomeReceived(income, received) {
+    var status = received ? 'Recebido' : 'Em aberto';
+    income.status = status;
+    income.amountReceived = received ? income.amount : 0;
 
     if ((income.detail != undefined) && (income.detail.length > 0)) {
         income.detail.forEach(function (det) {
-            det.status = 'Recebido';
+            det.status = status;
         })
     }
 }
@@ -326,11 +327,12 @@ module.exports = {
         }
     },
 
-    receive: function (id, callbackSuccess, callbackError) {
+    // Marks the income and all its lines as received, or back to open.
+    setReceived: function (id, received, callbackSuccess, callbackError) {
         var incomeFindPromisse = Incomes.findById(id);
         incomeFindPromisse.then(function (income) {
             if (income != undefined) {
-                receiveIncome(income);
+                setIncomeReceived(income, received);
 
                 income.save()
                     .then(function (raw) {

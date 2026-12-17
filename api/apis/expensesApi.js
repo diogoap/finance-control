@@ -64,8 +64,8 @@ module.exports = function (app, url) {
         var url_parts = url.parse(req.url, true);
         var query = url_parts.query;
 
-        if (query.pay == 'true') {
-            expensesService.pay(req.params.id,
+        if (query.pay == 'true' || query.pay == 'false') {
+            expensesService.setPaid(req.params.id, query.pay == 'true',
                 function () {
                     res.json('OK');
                 },

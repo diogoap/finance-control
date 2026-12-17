@@ -176,11 +176,12 @@ module.exports = {
         }
     },
 
-    pay: function (id, callbackSuccess, callbackError) {
+    // Marks the loan as settled, or back to open.
+    setSettled: function (id, settled, callbackSuccess, callbackError) {
         var loanFindPromisse = Loans.findById(id);
         loanFindPromisse.then(function (loan) {
             if (loan != undefined) {
-                loan.status = 'Quitado';
+                loan.status = settled ? 'Quitado' : 'Em aberto';
                 loan.save()
                     .then(function (raw) {
                         callbackSuccess();

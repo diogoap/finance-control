@@ -64,8 +64,8 @@ module.exports = function (app, url) {
         var url_parts = url.parse(req.url, true);
         var query = url_parts.query;
 
-        if (query.receive == 'true') {
-            incomesService.receive(req.params.id,
+        if (query.receive == 'true' || query.receive == 'false') {
+            incomesService.setReceived(req.params.id, query.receive == 'true',
                 function () {
                     res.json('OK');
                 },
