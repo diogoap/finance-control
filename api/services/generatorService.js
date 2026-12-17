@@ -22,6 +22,7 @@ var generatorParametersSchema = {
         "notes": { "type": "string" },
         "user_id": { "type": "string" },
         "currency_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["Em aberto", "Pago", "Recebido"] },
     },
     "required": ["type", "initialDate", "installments", "dueDateType", "amount", "description", "descriptionInstallmentNumber", "category_id", "account_id", "user_id", "currency_id"],
     "oneOf": [
@@ -30,6 +31,12 @@ var generatorParametersSchema = {
             "properties": { "dueDateTypeDay": { "minimum": 1, "maximum": 31 } },
             "required": ["dueDateTypeDay"]
         }
+    ],
+    // Optional; generated entries are open unless the matching done status is sent.
+    "anyOf": [
+        { "properties": { "status": { "enum": ["Em aberto"] } } },
+        { "properties": { "type": { "enum": ["Despesa"] }, "status": { "enum": ["Pago"] } } },
+        { "properties": { "type": { "enum": ["Receita"] }, "status": { "enum": ["Recebido"] } } }
     ]
 };
 
@@ -134,7 +141,8 @@ function createItems(params) {
         item.description = installmentDescription(params.description, params, i);
         item.dueDate = dueDates[i - 1];
 
-        item.status = 'Em aberto';
+        item.status = params.status || 'Em aberto';
+        item[entryTypes[params.type].doneAmountField] = item.status == entryTypes[params.type].doneStatus ? item.amount : 0;
         item.category_id = params.category_id;
         item.account_id = params.account_id;
         item.currency_id = params.currency_id;
