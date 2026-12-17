@@ -47,6 +47,7 @@ var entryTypes = {
 
 // Monthly copies of an existing expense or income. Amount, account and
 // category fall back to the original's, and are ignored when it has split lines.
+// The expense direct-debit flag (scheduledPayment) also falls back to the original's.
 function repeatParametersSchema(type) {
     return {
         "description": "Repeat Parameters model validation",
@@ -60,6 +61,7 @@ function repeatParametersSchema(type) {
             "amount": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
             "account_id": { "type": "string" },
             "category_id": { "type": "string" },
+            "scheduledPayment": { "type": "boolean" },
             "status": { "type": "string", "enum": ["Em aberto", entryTypes[type].doneStatus] }
         },
         "required": ["initialDate", "installments", "dueDateTypeDay", "description", "descriptionInstallmentNumber", "status"]
@@ -175,7 +177,7 @@ function copyItems(type, source, userId, params) {
         item.user_id = userId;
 
         if (type == 'Despesa') {
-            item.scheduledPayment = source.scheduledPayment;
+            item.scheduledPayment = params.scheduledPayment != undefined ? params.scheduledPayment : source.scheduledPayment;
         }
 
         if (hasDetail) {

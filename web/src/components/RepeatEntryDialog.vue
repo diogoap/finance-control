@@ -127,6 +127,11 @@
           />
         </div>
       </div>
+
+      <div v-if="kind === 'expense'" class="flex items-center gap-2">
+        <Checkbox v-model="form.scheduledPayment" inputId="repeatScheduledPayment" binary />
+        <label for="repeatScheduledPayment" class="text-sm">{{ $t('expenses.directDebit') }}</label>
+      </div>
     </form>
 
     <template #footer>
@@ -177,6 +182,7 @@ export interface RepeatSource {
   dueDate: string;
   amount: number;
   status: string;
+  scheduledPayment?: boolean;
   account_id?: string | null;
   category_id?: string | null;
   _account?: AccountLook | null;
@@ -227,6 +233,7 @@ const form = reactive<{
   account_id: string;
   category_id: string;
   status: RepeatStatus;
+  scheduledPayment: boolean;
 }>({
   firstMonth: null,
   installments: null,
@@ -237,6 +244,7 @@ const form = reactive<{
   account_id: '',
   category_id: '',
   status: 'Em aberto',
+  scheduledPayment: false,
 });
 
 const hasDetail = computed(() => (props.source?.detail.length ?? 0) > 0);
@@ -287,6 +295,7 @@ watch(
       form.account_id = source.account_id ?? '';
       form.category_id = source.category_id ?? '';
       form.status = 'Em aberto';
+      form.scheduledPayment = !!source.scheduledPayment;
     } catch (err) {
       emit('load-error', extractStatus(err));
       emit('close');
@@ -318,6 +327,9 @@ async function handleSubmit() {
       payload.amount = form.amount;
       payload.account_id = form.account_id;
       payload.category_id = form.category_id;
+    }
+    if (props.kind === 'expense') {
+      payload.scheduledPayment = form.scheduledPayment;
     }
     const resource = props.kind === 'expense' ? 'expenses' : 'incomes';
     await api.post(`/generator/${resource}/${props.source._id}`, payload);
