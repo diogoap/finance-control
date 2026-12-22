@@ -195,7 +195,7 @@ module.exports = {
                         expense.detail.forEach(function (det) {
                             setCategory(categories, det);
                             setAccount(accounts, det);
-                            setCurrencies(currencies, expense);
+                            setCurrencies(currencies, det);
                         });
 
                         fillDetailAccountsCategoriesCurrencies(expense);

@@ -536,6 +536,7 @@ watch(
         form.notes = expense.notes ?? '';
         form.detail = (expense.detail ?? []).map((d, idx) => ({
           ...d,
+          _currency: d._currency ?? cur.find((c) => c._id === d.currency_id),
           _key: `loaded-${idx}-${d._id ?? Math.random().toString(36).slice(2)}`,
         }));
         recomputeTotals();
