@@ -55,13 +55,14 @@ flowchart TB
         currenciesApi
         totalsApi
         generatorApi
+        recurringApi
         usersApi
     end
 
     subgraph services[api/services - business logic]
         utilsService[utilsService<br/>ensureAuth, ensureAuthAdmin,<br/>ensureObjectUser]
         usersService
-        domainServices[accounts / accountImages / categories /<br/>expenses / incomes / transfers / loans /<br/>currencies / totals / generator]
+        domainServices[accounts / accountImages / categories /<br/>expenses / incomes / transfers / loans /<br/>currencies / totals / generator / recurring]
     end
 
     subgraph models[api/models - Mongoose schemas]
@@ -74,6 +75,7 @@ flowchart TB
         transfersModel
         loansModel
         currenciesModel
+        recurringModel
     end
 
     apis --> utilsService
@@ -96,7 +98,10 @@ erDiagram
     USER ||--o{ TRANSFER    : owns
     USER ||--o{ LOAN        : owns
     USER ||--o{ CURRENCY    : owns
+    USER ||--o{ RECURRING   : owns
 
+    RECURRING ||--o{ EXPENSE : "creates / updates"
+    RECURRING ||--o{ INCOME  : "creates / updates"
     ACCOUNT  ||--o{ EXPENSE  : "paid from"
     ACCOUNT  ||--o{ INCOME   : "received to"
     ACCOUNT  ||--o{ TRANSFER : "from/to"
@@ -121,6 +126,18 @@ erDiagram
         ref     account_id
         ref     category_id
         ref     currency_id
+        ref     recurring_id
+        ref     user_id
+    }
+    RECURRING {
+        string  type
+        string  description
+        number  day
+        number  amount
+        bool    scheduledPayment
+        ref     account_id
+        ref     category_id
+        ref     currency_id
         ref     user_id
     }
 ```
@@ -129,6 +146,7 @@ Notes:
 - Every domain document carries a `user_id`; ownership is enforced by `utilsService.ensureObjectUser` before mutating endpoints.
 - `expense.detail` / `income.detail` are embedded line-item arrays, allowing a single transaction to split across categories.
 - Accounts and categories use a soft-delete (active flag) rather than removing rows.
+- A `Recurring` document is a monthly expense or income (rent, energy, salary). The entries it creates, or that the user links to it, keep its id in `recurring_id`. When the user changes it, only the fields that changed are copied, and only to the entries they pick: open ones from a chosen month by default, paid or received ones only if asked. Generate and Repeat still make unlinked copies.
 - An account's uploaded logo lives in its own `AccountImage` document (one per account, a small PNG/JPEG/WebP). The account only stores `imageVersion`, because accounts are copied into every expense, income, transfer and loan the API returns.
 
 ## Authentication flow
@@ -232,9 +250,9 @@ finance-control/
 ├── docker-compose-server.yml  # production
 ├── docker/web/Dockerfile      # multi-stage: web-builder builds web/dist, runtime stage serves
 ├── api/
-│   ├── apis/                  # 11 route modules
-│   ├── services/              # 11 service modules (incl. utilsService)
-│   └── models/                # 8 Mongoose schemas
+│   ├── apis/                  # 12 route modules
+│   ├── services/              # 13 service modules (incl. utilsService) + calendarDate helpers
+│   └── models/                # 10 Mongoose schemas
 ├── web/
 │   ├── package.json           # Vue 3, PrimeVue 4, Tailwind v4, Vite, TypeScript
 │   ├── .npmrc                 # package-lock=false (Tailwind v4 / npm bug #4828)
