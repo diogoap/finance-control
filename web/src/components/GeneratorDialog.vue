@@ -131,7 +131,7 @@
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
       <Button
-        :label="$t('common.actions.generate')"
+        :label="$t('common.actions.create')"
         icon="pi pi-calendar-plus"
         :disabled="submitting || loading"
         @click="handleSubmit"

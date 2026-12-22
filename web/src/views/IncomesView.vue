@@ -21,7 +21,7 @@
         />
         <Button
           icon="pi pi-calendar-plus"
-          :label="isMobile ? undefined : $t('incomes.generator.title')"
+          :label="isMobile ? undefined : $t('incomes.generator.button')"
           severity="secondary"
           outlined
           :aria-label="$t('incomes.generator.title')"
@@ -390,7 +390,7 @@ async function onIncomeSubmit(payload: IncomeFormPayload, mode: 'new' | 'edit' |
 
 function onGeneratorSubmit() {
   generatorVisible.value = false;
-  toast.add({ severity: 'success', summary: t('incomes.success.generated'), life: 4000 });
+  toast.add({ severity: 'success', summary: t('incomes.success.created'), life: 4000 });
   fetchAll();
 }
 
@@ -401,7 +401,7 @@ function openRepeat(row: Income) {
 
 function onRepeatSubmit() {
   repeatDialog.visible = false;
-  toast.add({ severity: 'success', summary: t('incomes.success.generated'), life: 4000 });
+  toast.add({ severity: 'success', summary: t('incomes.success.created'), life: 4000 });
   fetchAll();
 }
 

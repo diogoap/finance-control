@@ -5,7 +5,7 @@ export default {
       delete: 'Excluir',
       clone: 'Clonar',
       cancel: 'Cancelar',
-      generate: 'Gerar',
+      create: 'Criar',
       activate: 'Ativar',
       deactivate: 'Inativar',
       pay: 'Pagar',
@@ -104,7 +104,7 @@ export default {
       deleted: 'Despesa excluída com sucesso!',
       paid: 'Despesa paga com sucesso!',
       unpaid: 'Pagamento da despesa desfeito com sucesso!',
-      generated: 'Despesa(s) gerada(s) com sucesso!',
+      created: 'Despesa(s) criada(s) com sucesso!',
     },
     form: {
       addTitle: 'Adicionar despesa',
@@ -124,7 +124,8 @@ export default {
       cloneTitle: 'Clonar detalhe',
     },
     generator: {
-      title: 'Gerar despesas',
+      button: 'Parcelas',
+      title: 'Lançar parcelas',
       fields: {
         installments: 'Número de parcelas',
       },
@@ -187,7 +188,7 @@ export default {
       deleted: 'Receita excluída com sucesso!',
       received: 'Receita recebida com sucesso!',
       unreceived: 'Recebimento da receita desfeito com sucesso!',
-      generated: 'Receita(s) gerada(s) com sucesso!',
+      created: 'Receita(s) criada(s) com sucesso!',
     },
     form: {
       addTitle: 'Adicionar receita',
@@ -207,7 +208,8 @@ export default {
       cloneTitle: 'Clonar detalhe',
     },
     generator: {
-      title: 'Gerar receitas',
+      button: 'Parcelas',
+      title: 'Lançar parcelas',
       fields: {
         installments: 'Número de parcelas',
       },

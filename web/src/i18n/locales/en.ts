@@ -5,7 +5,7 @@ export default {
       delete: 'Delete',
       clone: 'Clone',
       cancel: 'Cancel',
-      generate: 'Generate',
+      create: 'Create',
       activate: 'Activate',
       deactivate: 'Deactivate',
       pay: 'Pay',
@@ -104,7 +104,7 @@ export default {
       deleted: 'Expense deleted successfully!',
       paid: 'Expense paid successfully!',
       unpaid: 'Expense marked as unpaid!',
-      generated: 'Expense(s) generated successfully!',
+      created: 'Expense(s) created successfully!',
     },
     form: {
       addTitle: 'Add expense',
@@ -124,7 +124,8 @@ export default {
       cloneTitle: 'Clone detail',
     },
     generator: {
-      title: 'Generate expenses',
+      button: 'Installments',
+      title: 'Add installments',
       fields: {
         installments: 'Number of installments',
       },
@@ -187,7 +188,7 @@ export default {
       deleted: 'Income deleted successfully!',
       received: 'Income received successfully!',
       unreceived: 'Income marked as not received!',
-      generated: 'Income(s) generated successfully!',
+      created: 'Income(s) created successfully!',
     },
     form: {
       addTitle: 'Add income',
@@ -207,7 +208,8 @@ export default {
       cloneTitle: 'Clone detail',
     },
     generator: {
-      title: 'Generate incomes',
+      button: 'Installments',
+      title: 'Add installments',
       fields: {
         installments: 'Number of installments',
       },
