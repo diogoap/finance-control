@@ -21,9 +21,30 @@ var recurringSchema = {
         "account_id": { "type": "string", "minLength": 1 },
         "currency_id": { "type": "string", "minLength": 1 },
         "notes": { "type": "string" },
-        "user_id": { "type": "string" }
+        "user_id": { "type": "string" },
+        "detail": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "description": { "type": "string", "minLength": 1, "maxLength": 100 },
+                    "amount": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+                    "category_id": { "type": "string", "minLength": 1 },
+                    "account_id": { "type": "string", "minLength": 1 },
+                    "currency_id": { "type": "string", "minLength": 1 }
+                },
+                "required": ["description", "amount", "category_id", "account_id", "currency_id"]
+            }
+        }
     },
-    "required": ["type", "description", "day", "amount", "category_id", "account_id", "currency_id", "user_id"]
+    "required": ["type", "description", "day", "amount", "user_id"],
+    "anyOf": [
+        { "required": ["account_id", "category_id", "currency_id"] },
+        {
+            "properties": { "detail": { "minItems": 1 } },
+            "required": ["detail"]
+        }
+    ]
 };
 
 var entryIdsSchema = { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" } };
@@ -46,25 +67,70 @@ var entryTypes = {
 };
 
 // Everything the user edits. Each one is copied to the chosen entries when it changes.
-var templateFields = ['description', 'day', 'amount', 'scheduledPayment', 'account_id', 'category_id', 'currency_id', 'notes'];
+var templateFields = ['description', 'day', 'amount', 'scheduledPayment', 'account_id', 'category_id', 'currency_id', 'notes', 'detail'];
+
+// What a split entry gets from its lines: changing one of these on an entry
+// split differently from the recurring item copies all of them (see applyChanges).
+var moneyFields = ['amount', 'account_id', 'category_id', 'currency_id', 'detail'];
+
+var lineFields = ['description', 'amount', 'account_id', 'category_id', 'currency_id'];
 
 function validationErrors(value, schema) {
     return new Validator().validate(value, schema).errors;
 }
 
-function pickTemplate(source) {
-    var recurring = {};
-    templateFields.forEach(function (field) {
+function pickFields(source, fields) {
+    var out = {};
+    fields.forEach(function (field) {
         if (source[field] !== undefined) {
-            recurring[field] = source[field];
+            out[field] = source[field];
         }
     });
+    return out;
+}
+
+function pickTemplate(source) {
+    var recurring = pickFields(source, templateFields);
+    if (Array.isArray(recurring.detail)) {
+        recurring.detail = recurring.detail.map(function (line) {
+            return line != null && typeof line == 'object' ? pickFields(line, lineFields) : line;
+        });
+    }
     return recurring;
+}
+
+function isSplit(source) {
+    return !!source.detail && source.detail.length > 0;
+}
+
+// With lines, the amount is their total and account, category and currency
+// belong to each line, as on split expenses and incomes.
+function withTotals(recurring) {
+    if (Array.isArray(recurring.detail) && recurring.detail.length > 0) {
+        recurring.amount = recurring.detail.reduce(function (total, line) {
+            return total + (line != null && typeof line.amount == 'number' ? line.amount : 0);
+        }, 0);
+        delete recurring.account_id;
+        delete recurring.category_id;
+        delete recurring.currency_id;
+    } else if (recurring.detail === undefined || Array.isArray(recurring.detail)) {
+        recurring.detail = [];
+    }
+    return recurring;
+}
+
+// The same lines in any order give the same key.
+function linesKey(detail) {
+    return JSON.stringify((detail || []).map(function (line) {
+        return JSON.stringify([line.description, line.amount, String(line.account_id || ''), String(line.category_id || ''), String(line.currency_id || '')]);
+    }).sort());
 }
 
 function comparable(source, field) {
     if (field == 'notes') return source.notes || '';
     if (field == 'scheduledPayment') return !!source.scheduledPayment;
+    if (field == 'detail') return linesKey(source.detail);
+    if (field == 'account_id' || field == 'category_id' || field == 'currency_id') return source[field] || '';
     return source[field];
 }
 
@@ -122,21 +188,70 @@ function byId(list, id) {
     return null;
 }
 
+// Gives the entry the recurring item's amount, account, category, currency
+// and lines, with its totals worked out as the expense and income services
+// do. Lines already paid or received (matched by description) stay so, and
+// a fully paid or received entry stays fully paid at the new amount.
+function copyMoney(entry, recurring) {
+    var entryType = entryTypes[recurring.type];
+    var done = entry.status == entryType.doneStatus;
+
+    if (isSplit(recurring)) {
+        var doneLines = {};
+        (entry.detail || []).forEach(function (line) {
+            if (line.status == entryType.doneStatus) {
+                doneLines[descriptionKey(line.description)] = true;
+            }
+        });
+
+        var lines = recurring.detail.map(function (line) {
+            var copy = pickFields(line, lineFields);
+            copy.status = done || doneLines[descriptionKey(line.description)] ? entryType.doneStatus : 'Em aberto';
+            return copy;
+        });
+
+        var amount = 0, doneAmount = 0;
+        lines.forEach(function (line) {
+            amount += line.amount;
+            if (line.status == entryType.doneStatus) {
+                doneAmount += line.amount;
+            }
+        });
+
+        entry.detail = lines;
+        entry.account_id = null;
+        entry.category_id = null;
+        entry.currency_id = null;
+        entry.amount = amount;
+        entry[entryType.doneAmountField] = doneAmount;
+        entry.status = amount == doneAmount ? entryType.doneStatus : 'Em aberto';
+    } else {
+        var wasSplit = isSplit(entry);
+        entry.detail = [];
+        entry.amount = recurring.amount;
+        entry.account_id = recurring.account_id;
+        entry.category_id = recurring.category_id;
+        entry.currency_id = recurring.currency_id;
+        if (done) {
+            entry[entryType.doneAmountField] = entry.amount;
+        } else if (wasSplit) {
+            entry[entryType.doneAmountField] = 0;
+        }
+    }
+}
+
 function newEntry(recurring, year, month) {
     var entryType = entryTypes[recurring.type];
     var item = new entryType.model();
 
     item.description = recurring.description;
     item.dueDate = dueDateIn(year, month, recurring.day);
-    item.amount = recurring.amount;
     item.status = 'Em aberto';
     item[entryType.doneAmountField] = 0;
-    item.account_id = recurring.account_id;
-    item.category_id = recurring.category_id;
-    item.currency_id = recurring.currency_id;
     item.notes = recurring.notes;
     item.user_id = recurring.user_id;
     item.recurring_id = recurring.id;
+    copyMoney(item, recurring);
 
     if (recurring.type == 'Despesa') {
         item.scheduledPayment = recurring.scheduledPayment;
@@ -171,19 +286,27 @@ function createMissingEntries(recurring, months) {
 }
 
 // A new day keeps the entry in its own month. Paid or received entries stay
-// fully paid at the new amount.
+// fully paid at the new amount. When the lines change, or the entry is split
+// and the recurring item isn't (or the other way round), the entry takes all
+// of the money fields, so it is never left half split.
 function applyChanges(entry, recurring, fields) {
     var entryType = entryTypes[recurring.type];
+    var moneyChanged = fields.some(function (field) { return moneyFields.indexOf(field) != -1; });
+    var reshape = moneyChanged && (fields.indexOf('detail') != -1 || isSplit(entry) != isSplit(recurring));
 
     fields.forEach(function (field) {
         if (field == 'day') {
             entry.dueDate = dueDateIn(entry.dueDate.getUTCFullYear(), entry.dueDate.getUTCMonth(), recurring.day);
-        } else if (field != 'scheduledPayment' || recurring.type == 'Despesa') {
+        } else if (field == 'scheduledPayment' && recurring.type != 'Despesa') {
+            return;
+        } else if (moneyFields.indexOf(field) == -1 || !reshape) {
             entry[field] = recurring[field];
         }
     });
 
-    if (fields.indexOf('amount') != -1 && entry.status == entryType.doneStatus) {
+    if (reshape) {
+        copyMoney(entry, recurring);
+    } else if (fields.indexOf('amount') != -1 && entry.status == entryType.doneStatus) {
         entry[entryType.doneAmountField] = entry.amount;
     }
 }
@@ -231,6 +354,19 @@ module.exports = {
                     recurring._category = byId(results[1], recurring.category_id);
                     recurring._account = byId(results[2], recurring.account_id);
                     recurring._currency = byId(results[3], recurring.currency_id);
+
+                    var categoryNames = [];
+                    (recurring.detail || []).forEach(function (line) {
+                        line._category = byId(results[1], line.category_id);
+                        line._account = byId(results[2], line.account_id);
+                        line._currency = byId(results[3], line.currency_id);
+                        if (line._category && categoryNames.indexOf(line._category.name) == -1) {
+                            categoryNames.push(line._category.name);
+                        }
+                    });
+                    recurring._categoryNames = isSplit(recurring)
+                        ? categoryNames.join(' - ')
+                        : (recurring._category ? recurring._category.name : '');
                 });
 
                 callbackSuccess(list);
@@ -244,7 +380,7 @@ module.exports = {
     // Creates the recurring item, links the chosen existing entries to it and
     // creates entries for body.range, if sent.
     create: function (userId, body, callbackSuccess, callbackError) {
-        var recurring = pickTemplate(body);
+        var recurring = withTotals(pickTemplate(body));
         recurring.type = body.type;
         recurring.user_id = userId;
         if (recurring.type == 'Receita') {
@@ -272,7 +408,7 @@ module.exports = {
 
         Recurring.create(recurring).then(function (created) {
             var linking = link.length == 0 ? Promise.resolve({ modifiedCount: 0 }) : model.updateMany(
-                { _id: { $in: link }, user_id: userId, recurring_id: null, 'detail.0': { $exists: false } },
+                { _id: { $in: link }, user_id: userId, recurring_id: null },
                 { $set: { recurring_id: created.id } }
             );
 
@@ -305,7 +441,7 @@ module.exports = {
             }
 
             var before = current.toObject();
-            var recurring = Object.assign(pickTemplate(before), pickTemplate(body));
+            var recurring = withTotals(Object.assign(pickTemplate(before), pickTemplate(body)));
             recurring.type = current.type;
             recurring.user_id = userId;
             if (recurring.type == 'Receita') {
@@ -318,7 +454,8 @@ module.exports = {
             }
 
             var fields = changedFields(before, recurring);
-            current.set(recurring);
+            // Splitting it clears the account, category and currency it had.
+            current.set(Object.assign({ account_id: undefined, category_id: undefined, currency_id: undefined }, recurring));
 
             return current.save().then(function (saved) {
                 var applyTo = body.applyTo || [];
@@ -328,16 +465,12 @@ module.exports = {
 
                 var model = entryTypes[saved.type].model;
                 return model.find({ _id: { $in: applyTo }, recurring_id: id, user_id: userId }).then(function (entries) {
-                    var targets = entries.filter(function (entry) {
-                        return !(entry.detail && entry.detail.length > 0);
-                    });
-
-                    targets.forEach(function (entry) {
+                    entries.forEach(function (entry) {
                         applyChanges(entry, saved, fields);
                     });
 
-                    return Promise.all(targets.map(function (entry) { return entry.save(); })).then(function () {
-                        callbackSuccess({ updated: targets.length });
+                    return Promise.all(entries.map(function (entry) { return entry.save(); })).then(function () {
+                        callbackSuccess({ updated: entries.length });
                     });
                 });
             });
@@ -348,7 +481,8 @@ module.exports = {
     },
 
     // Deletes the recurring item. Its open entries due on or after
-    // deleteOpenFrom are deleted too, if sent; the others stay, unlinked.
+    // deleteOpenFrom are deleted too, if sent, unless one of their lines is
+    // already paid or received; the others stay, unlinked.
     delete: function (userId, id, deleteOpenFrom, callbackSuccess, callbackError) {
         var from = null;
         if (deleteOpenFrom) {
@@ -363,9 +497,10 @@ module.exports = {
                 return callbackError('not found', 404);
             }
 
-            var model = entryTypes[recurring.type].model;
+            var entryType = entryTypes[recurring.type];
+            var model = entryType.model;
             var removing = from == null ? Promise.resolve({ deletedCount: 0 }) : model.deleteMany({
-                recurring_id: id, user_id: userId, status: 'Em aberto', 'detail.0': { $exists: false }, dueDate: { $gte: from }
+                recurring_id: id, user_id: userId, status: 'Em aberto', 'detail.status': { $ne: entryType.doneStatus }, dueDate: { $gte: from }
             });
 
             return removing.then(function (removed) {
@@ -442,7 +577,6 @@ module.exports = {
             return model.find({
                 user_id: userId,
                 recurring_id: null,
-                'detail.0': { $exists: false },
                 dueDate: { $gte: new Date(Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), 1)) }
             })
                 .sort({ dueDate: 1 })
