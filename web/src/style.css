@@ -331,6 +331,11 @@ body {
   .p-dialog:not(.p-confirmdialog) .p-dialog-footer .p-button {
     flex: 1 1 0;
   }
+
+  /* For a main action with a longer label than "Save" */
+  .p-dialog:not(.p-confirmdialog) .p-dialog-footer .p-button.fc-footer-wide {
+    flex-grow: 2;
+  }
 }
 
 .p-confirmdialog {
@@ -401,6 +406,10 @@ body {
 .fc-segmented.p-selectbutton .p-togglebutton {
   flex: 1 1 0;
   justify-content: center;
+}
+/* Segments as wide as their labels, so longer ones still fit on one line */
+.fc-segmented.fc-segmented-fit .p-togglebutton {
+  flex: 1 1 auto;
 }
 
 /* Leading badge in phone list cards (date, category type, account) follows row density */

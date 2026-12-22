@@ -37,6 +37,7 @@ export interface Income {
   _accountNames?: string;
   _categoryNames?: string;
   _currencyCodes?: string;
+  recurring_id?: string | null;
   detail: IncomeDetail[];
 }
 

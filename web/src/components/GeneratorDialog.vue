@@ -3,7 +3,7 @@
     :visible="visible"
     :header="$t(`${prefix}.generator.title`)"
     modal
-    :style="{ width: 'min(36rem, 95vw)' }"
+    :style="{ width: 'min(40rem, 95vw)' }"
     :closable="false"
     @update:visible="handleClose"
   >
@@ -47,7 +47,7 @@
         </label>
       </div>
 
-      <div class="grid grid-cols-12 gap-3">
+      <div v-if="!hasLines" class="grid grid-cols-12 gap-3">
         <div class="col-span-12 sm:col-span-6 flex flex-col gap-1">
           <label for="genAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
           <AccountSelect
@@ -79,6 +79,7 @@
           <label for="genAmount" class="text-sm font-medium">{{ $t('common.fields.amount') }}</label>
           <div class="flex gap-2">
             <Select
+              v-if="!hasLines"
               v-model="form.currency_id"
               :options="currencies"
               option-label="currencyCode"
@@ -89,15 +90,17 @@
               class="w-28 shrink-0"
             />
             <InputNumber
-              v-model="form.amount"
+              :model-value="hasLines ? linesTotal(form.detail) : form.amount"
               input-id="genAmount"
               fluid
               :min-fraction-digits="2"
               :max-fraction-digits="2"
+              :disabled="hasLines"
               :invalid="submitted && !!errors.amount"
               :locale="numberLocale"
               input-class="text-right"
               class="min-w-0 flex-1"
+              @update:model-value="(value: number | null) => (form.amount = value)"
             />
           </div>
           <small v-if="submitted && errors.currency_id" class="text-negative">{{ errors.currency_id }}</small>
@@ -126,12 +129,19 @@
         <label for="genNotes" class="text-sm font-medium">{{ $t('common.fields.notes') }}</label>
         <Textarea id="genNotes" v-model="form.notes" rows="1" autocomplete="off" />
       </div>
+
+      <SplitLinesEditor
+        v-model:lines="form.detail"
+        :kind="kind"
+        :defaults="{ account_id: form.account_id, category_id: form.category_id, currency_id: form.currency_id }"
+        @load-error="(status) => emit('load-error', status)"
+      />
     </form>
 
     <template #footer>
       <Button :label="$t('common.actions.cancel')" severity="secondary" text @click="handleClose" />
       <Button
-        :label="$t('common.actions.generate')"
+        :label="$t('common.actions.create')"
         icon="pi pi-calendar-plus"
         :disabled="submitting || loading"
         @click="handleSubmit"
@@ -154,6 +164,7 @@ import ProgressSpinner from 'primevue/progressspinner';
 import { useI18n } from 'vue-i18n';
 import AccountSelect from './ui/AccountSelect.vue';
 import MonthlySchedule from './MonthlySchedule.vue';
+import SplitLinesEditor from './SplitLinesEditor.vue';
 import api from '../lib/api';
 import {
   useReferenceData,
@@ -162,9 +173,10 @@ import {
   type Currency,
 } from '../composables/useReferenceData';
 import { defaultMonthlySchedule, toApiDate } from '../lib/dateUtils';
+import { linesTotal, lineValues, type SplitLine } from '../lib/splitLines';
 import { intlLocale } from '../i18n';
 
-// Monthly expenses or incomes created from scratch.
+// Monthly expenses or incomes created from scratch, optionally split into lines.
 
 type Kind = 'expense' | 'income';
 type GeneratedStatus = 'Em aberto' | 'Pago' | 'Recebido';
@@ -214,6 +226,7 @@ const form = reactive<{
   status: GeneratedStatus;
   scheduledPayment: boolean;
   notes: string;
+  detail: SplitLine[];
 }>({
   firstMonth: null,
   installments: null,
@@ -227,7 +240,10 @@ const form = reactive<{
   status: 'Em aberto',
   scheduledPayment: false,
   notes: '',
+  detail: [],
 });
+
+const hasLines = computed(() => form.detail.length > 0);
 
 const errors = computed<Record<string, string>>(() => {
   const out: Record<string, string> = {};
@@ -242,10 +258,12 @@ const errors = computed<Record<string, string>>(() => {
     out.description = t('common.errors.minLength', { field: t('common.fields.description'), min: 3 });
   else if (desc.length > 100)
     out.description = t('common.errors.maxLength', { field: t('common.fields.description'), max: 100 });
-  if (!form.account_id) out.account_id = t('common.errors.requiredField', { field: t('common.fields.account') });
-  if (!form.category_id) out.category_id = t('common.errors.requiredField', { field: t('common.fields.category') });
-  if (!form.currency_id) out.currency_id = t('common.errors.requiredField', { field: t('common.fields.currency') });
-  if (!form.amount || form.amount <= 0) out.amount = t('common.errors.requiredField', { field: t('common.fields.amount') });
+  if (!hasLines.value) {
+    if (!form.account_id) out.account_id = t('common.errors.requiredField', { field: t('common.fields.account') });
+    if (!form.category_id) out.category_id = t('common.errors.requiredField', { field: t('common.fields.category') });
+    if (!form.currency_id) out.currency_id = t('common.errors.requiredField', { field: t('common.fields.currency') });
+    if (!form.amount || form.amount <= 0) out.amount = t('common.errors.requiredField', { field: t('common.fields.amount') });
+  }
   return out;
 });
 
@@ -278,6 +296,7 @@ watch(
       form.status = 'Em aberto';
       form.scheduledPayment = false;
       form.notes = '';
+      form.detail = [];
     } catch (err) {
       emit('load-error', extractStatus(err));
       emit('close');
@@ -302,15 +321,19 @@ async function handleSubmit() {
       installments: form.installments,
       dueDateType: 'DiaEspecifico',
       dueDateTypeDay: form.day,
-      currency_id: form.currency_id,
-      amount: form.amount,
+      amount: hasLines.value ? linesTotal(form.detail) : form.amount,
       description: form.description.trim(),
       descriptionInstallmentNumber: form.descriptionInstallmentNumber,
-      account_id: form.account_id,
-      category_id: form.category_id,
       status: form.status,
       notes: form.notes ?? '',
     };
+    if (hasLines.value) {
+      payload.detail = lineValues(form.detail);
+    } else {
+      payload.currency_id = form.currency_id;
+      payload.account_id = form.account_id;
+      payload.category_id = form.category_id;
+    }
     if (props.kind === 'expense') {
       payload.scheduledPayment = form.scheduledPayment;
     }

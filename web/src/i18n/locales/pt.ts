@@ -5,7 +5,7 @@ export default {
       delete: 'Excluir',
       clone: 'Clonar',
       cancel: 'Cancelar',
-      generate: 'Gerar',
+      create: 'Criar',
       activate: 'Ativar',
       deactivate: 'Inativar',
       pay: 'Pagar',
@@ -104,7 +104,7 @@ export default {
       deleted: 'Despesa excluída com sucesso!',
       paid: 'Despesa paga com sucesso!',
       unpaid: 'Pagamento da despesa desfeito com sucesso!',
-      generated: 'Despesa(s) gerada(s) com sucesso!',
+      created: 'Despesa(s) criada(s) com sucesso!',
     },
     form: {
       addTitle: 'Adicionar despesa',
@@ -124,7 +124,8 @@ export default {
       cloneTitle: 'Clonar detalhe',
     },
     generator: {
-      title: 'Gerar despesas',
+      button: 'Parcelas',
+      title: 'Lançar parcelas',
       fields: {
         installments: 'Número de parcelas',
       },
@@ -136,6 +137,18 @@ export default {
     schedule: {
       summaryOne: 'Cria 1 despesa em {first}.',
       summaryMany: 'Cria {count} despesas, uma por mês, de {first} a {last}.',
+    },
+    recurring: {
+      title: 'Despesas recorrentes',
+      new: 'Nova despesa recorrente',
+      edit: 'Editar despesa recorrente',
+      empty: 'Nenhuma despesa recorrente ainda',
+      emptyHint: 'Cadastre contas que chegam todo mês, como aluguel ou energia. Quando uma mudar, atualize aqui e escolha quais meses recebem a mudança.',
+      deleteHeader: 'Excluir despesa recorrente',
+      success: {
+        saved: 'Despesa recorrente salva com sucesso!',
+        deleted: 'Despesa recorrente excluída com sucesso!',
+      },
     },
   },
 
@@ -175,7 +188,7 @@ export default {
       deleted: 'Receita excluída com sucesso!',
       received: 'Receita recebida com sucesso!',
       unreceived: 'Recebimento da receita desfeito com sucesso!',
-      generated: 'Receita(s) gerada(s) com sucesso!',
+      created: 'Receita(s) criada(s) com sucesso!',
     },
     form: {
       addTitle: 'Adicionar receita',
@@ -195,7 +208,8 @@ export default {
       cloneTitle: 'Clonar detalhe',
     },
     generator: {
-      title: 'Gerar receitas',
+      button: 'Parcelas',
+      title: 'Lançar parcelas',
       fields: {
         installments: 'Número de parcelas',
       },
@@ -207,6 +221,18 @@ export default {
     schedule: {
       summaryOne: 'Cria 1 receita em {first}.',
       summaryMany: 'Cria {count} receitas, uma por mês, de {first} a {last}.',
+    },
+    recurring: {
+      title: 'Receitas recorrentes',
+      new: 'Nova receita recorrente',
+      edit: 'Editar receita recorrente',
+      empty: 'Nenhuma receita recorrente ainda',
+      emptyHint: 'Cadastre receitas que chegam todo mês, como o salário. Quando uma mudar, atualize aqui e escolha quais meses recebem a mudança.',
+      deleteHeader: 'Excluir receita recorrente',
+      success: {
+        saved: 'Receita recorrente salva com sucesso!',
+        deleted: 'Receita recorrente excluída com sucesso!',
+      },
     },
   },
 
@@ -513,6 +539,7 @@ export default {
     dialog: {
       lines: 'Detalhamento',
       addLine: 'Adicionar item',
+      linesHint: 'Opcional: divida entre contas ou categorias.',
     },
     nav: {
       more: 'Mais',
@@ -601,6 +628,67 @@ export default {
         copies: 'Número de cópias',
       },
       splitHint: 'Dividida em {count} linhas. Cada linha mantém a conta, a categoria e o valor.',
+    },
+    recurring: {
+      button: 'Recorrentes',
+      add: 'Adicionar',
+      linked: 'Recorrente',
+      dayShort: 'Dia',
+      until: 'Até {month}',
+      noEntries: 'Sem lançamentos',
+      menu: {
+        make: 'Tornar recorrente',
+        edit: 'Editar recorrente',
+        createEntries: 'Criar lançamentos',
+      },
+      range: {
+        title: 'Criar lançamentos',
+        restOfYear: 'Resto do ano',
+        nextYear: 'Próximo ano',
+        custom: 'Outro',
+        from: 'Primeiro mês',
+        to: 'Último mês',
+        alsoCreate: 'Criar também novos lançamentos',
+        skipped: '1 mês que já tem lançamento fica de fora. | {count} meses que já têm lançamento ficam de fora.',
+        allExist: 'Todos os meses deste período já têm lançamento.',
+        errorOrder: 'O último mês não pode ser antes do primeiro.',
+        errorTooLong: 'Escolha no máximo {max} meses.',
+        create: 'Criar',
+      },
+      link: {
+        title: 'Vincular lançamentos existentes',
+        hint: 'Lançamentos com a mesma descrição a partir de {month}. Os vinculados podem receber suas próximas alterações.',
+      },
+      checklist: {
+        selected: '{selected} de {total} selecionados',
+        selectAll: 'Selecionar todos',
+      },
+      apply: {
+        title: 'Atualizar lançamentos',
+        intro: 'Escolha os lançamentos que recebem estas alterações. Os demais ficam como estão.',
+        from: 'Aplicar a partir de',
+        includePaid: 'Incluir lançamentos pagos',
+        includeReceived: 'Incluir lançamentos recebidos',
+        editedByHand: 'Editado manualmente',
+        none: 'Nenhum lançamento para atualizar a partir deste mês.',
+        saveAndUpdate: 'Só salvar | Salvar e atualizar 1 | Salvar e atualizar {count}',
+        back: 'Voltar',
+        yes: 'Sim',
+        no: 'Não',
+        empty: '(vazio)',
+        noLines: 'Sem detalhamento',
+      },
+      delete: {
+        message: 'Os lançamentos continuam na sua lista e ainda podem ser editados um a um. Só deixam de receber as alterações da recorrência.',
+        alsoOpen: 'Excluir também o lançamento em aberto a partir de {month} | Excluir também os {count} lançamentos em aberto a partir de {month}',
+      },
+      success: {
+        created: 'Nenhum lançamento novo criado | 1 lançamento criado | {count} lançamentos criados',
+        linked: '1 lançamento vinculado | {count} lançamentos vinculados',
+        updated: '1 lançamento atualizado | {count} lançamentos atualizados',
+        deleted: '1 lançamento excluído | {count} lançamentos excluídos',
+        skipped: '1 mês já tinha lançamento | {count} meses já tinham lançamento',
+      },
     },
     login: {
       title: 'Entrar',

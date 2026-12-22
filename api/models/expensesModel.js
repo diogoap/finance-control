@@ -20,6 +20,7 @@ var expenseSchema = new Schema({
 	user_id: String,
 	currency_id: String,
 	_currency: Object,	
+	recurring_id: String,
 	detail: [ {
 	 	description: String,
 		amount: { type: Number, default: 0 },

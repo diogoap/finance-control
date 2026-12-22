@@ -5,7 +5,7 @@ export default {
       delete: 'Delete',
       clone: 'Clone',
       cancel: 'Cancel',
-      generate: 'Generate',
+      create: 'Create',
       activate: 'Activate',
       deactivate: 'Deactivate',
       pay: 'Pay',
@@ -104,7 +104,7 @@ export default {
       deleted: 'Expense deleted successfully!',
       paid: 'Expense paid successfully!',
       unpaid: 'Expense marked as unpaid!',
-      generated: 'Expense(s) generated successfully!',
+      created: 'Expense(s) created successfully!',
     },
     form: {
       addTitle: 'Add expense',
@@ -124,7 +124,8 @@ export default {
       cloneTitle: 'Clone detail',
     },
     generator: {
-      title: 'Generate expenses',
+      button: 'Installments',
+      title: 'Add installments',
       fields: {
         installments: 'Number of installments',
       },
@@ -136,6 +137,18 @@ export default {
     schedule: {
       summaryOne: 'Creates 1 expense on {first}.',
       summaryMany: 'Creates {count} expenses, one a month, from {first} to {last}.',
+    },
+    recurring: {
+      title: 'Recurring expenses',
+      new: 'New recurring expense',
+      edit: 'Edit recurring expense',
+      empty: 'No recurring expenses yet',
+      emptyHint: 'Add bills that come every month, like rent or energy. When one changes, update it here and choose which months get the change.',
+      deleteHeader: 'Delete recurring expense',
+      success: {
+        saved: 'Recurring expense saved!',
+        deleted: 'Recurring expense deleted!',
+      },
     },
   },
 
@@ -175,7 +188,7 @@ export default {
       deleted: 'Income deleted successfully!',
       received: 'Income received successfully!',
       unreceived: 'Income marked as not received!',
-      generated: 'Income(s) generated successfully!',
+      created: 'Income(s) created successfully!',
     },
     form: {
       addTitle: 'Add income',
@@ -195,7 +208,8 @@ export default {
       cloneTitle: 'Clone detail',
     },
     generator: {
-      title: 'Generate incomes',
+      button: 'Installments',
+      title: 'Add installments',
       fields: {
         installments: 'Number of installments',
       },
@@ -207,6 +221,18 @@ export default {
     schedule: {
       summaryOne: 'Creates 1 income on {first}.',
       summaryMany: 'Creates {count} incomes, one a month, from {first} to {last}.',
+    },
+    recurring: {
+      title: 'Recurring incomes',
+      new: 'New recurring income',
+      edit: 'Edit recurring income',
+      empty: 'No recurring incomes yet',
+      emptyHint: 'Add income that comes every month, like your salary. When it changes, update it here and choose which months get the change.',
+      deleteHeader: 'Delete recurring income',
+      success: {
+        saved: 'Recurring income saved!',
+        deleted: 'Recurring income deleted!',
+      },
     },
   },
 
@@ -513,6 +539,7 @@ export default {
     dialog: {
       lines: 'Split lines',
       addLine: 'Add line',
+      linesHint: 'Optional: split it across accounts or categories.',
     },
     nav: {
       more: 'More',
@@ -601,6 +628,67 @@ export default {
         copies: 'Number of copies',
       },
       splitHint: 'Split into {count} lines. Each line keeps its account, category and amount.',
+    },
+    recurring: {
+      button: 'Recurring',
+      add: 'Add',
+      linked: 'Recurring',
+      dayShort: 'Day',
+      until: 'Until {month}',
+      noEntries: 'No entries',
+      menu: {
+        make: 'Make recurring',
+        edit: 'Edit recurring',
+        createEntries: 'Create entries',
+      },
+      range: {
+        title: 'Create entries',
+        restOfYear: 'Rest of year',
+        nextYear: 'Next year',
+        custom: 'Custom',
+        from: 'First month',
+        to: 'Last month',
+        alsoCreate: 'Also create new entries',
+        skipped: '1 month that already has one is skipped. | {count} months that already have one are skipped.',
+        allExist: 'Every month in this range already has one.',
+        errorOrder: "The last month can't be before the first.",
+        errorTooLong: 'Choose at most {max} months.',
+        create: 'Create',
+      },
+      link: {
+        title: 'Link existing entries',
+        hint: 'Entries with the same description from {month} on. Linked entries can get your later changes.',
+      },
+      checklist: {
+        selected: '{selected} of {total} selected',
+        selectAll: 'Select all',
+      },
+      apply: {
+        title: 'Update entries',
+        intro: 'Choose the entries that get these changes. The others stay as they are.',
+        from: 'Apply from',
+        includePaid: 'Include paid entries',
+        includeReceived: 'Include received entries',
+        editedByHand: 'Edited by hand',
+        none: 'No entries to update from this month.',
+        saveAndUpdate: 'Save only | Save and update 1 | Save and update {count}',
+        back: 'Back',
+        yes: 'Yes',
+        no: 'No',
+        empty: '(empty)',
+        noLines: 'No lines',
+      },
+      delete: {
+        message: 'Its entries stay in your list and you can still edit them one by one. They just stop getting its changes.',
+        alsoOpen: 'Also delete its open entry from {month} on | Also delete its {count} open entries from {month} on',
+      },
+      success: {
+        created: 'No new entries created | 1 entry created | {count} entries created',
+        linked: '1 entry linked | {count} entries linked',
+        updated: '1 entry updated | {count} entries updated',
+        deleted: '1 entry deleted | {count} entries deleted',
+        skipped: '1 month already had one | {count} months already had one',
+      },
     },
     login: {
       title: 'Sign in',

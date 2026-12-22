@@ -32,6 +32,7 @@ require('./api/apis/accountsApi.js')(app, url);
 require('./api/apis/expensesApi.js')(app, url);
 require('./api/apis/incomesApi.js')(app, url);
 require('./api/apis/generatorApi.js')(app, url);
+require('./api/apis/recurringApi.js')(app, url);
 require('./api/apis/transfersApi.js')(app, url);
 require('./api/apis/totalsApi.js')(app, url);
 require('./api/apis/usersApi.js')(app, url);

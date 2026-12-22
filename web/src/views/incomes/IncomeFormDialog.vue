@@ -181,12 +181,28 @@
             @row-dblclick="(e) => openDetail('edit', e.data)"
           >
             <Column field="description" :header="$t('common.fields.description')">
-              <template #body="{ data }"><span class="font-medium">{{ data.description }}</span></template>
+              <template #body="{ data }">
+                <span class="block font-medium">{{ data.description }}</span>
+                <!-- Phones have no Account or Status column, so they go under the description -->
+                <span class="mt-1 flex items-center gap-1.5 sm:hidden">
+                  <AccountIcon v-if="data._account" :account="data._account" size="xs" />
+                  <StatusTag
+                    :tone="data.status === 'Recebido' ? 'positive' : 'neutral'"
+                    :label="data.status === 'Recebido' ? $t('ui.status.received') : $t('ui.status.open')"
+                  />
+                </span>
+              </template>
               <template #footer>
-                <span class="font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
+                <span class="whitespace-nowrap font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
               </template>
             </Column>
-            <Column :header="$t('common.fields.account')" style="width: 5rem">
+            <Column
+              :header="$t('common.fields.account')"
+              style="width: 5rem"
+              class="max-sm:hidden"
+              header-class="max-sm:hidden"
+              footer-class="max-sm:hidden"
+            >
               <template #body="{ data }">
                 <AccountIcon v-if="data._account" :account="data._account" />
               </template>
@@ -199,7 +215,13 @@
             >
               <template #body="{ data }">{{ data._category?.name ?? '' }}</template>
             </Column>
-            <Column :header="$t('common.fields.status')" style="width: 7rem">
+            <Column
+              :header="$t('common.fields.status')"
+              style="width: 7rem"
+              class="max-sm:hidden"
+              header-class="max-sm:hidden"
+              footer-class="max-sm:hidden"
+            >
               <template #body="{ data }">
                 <StatusTag
                   :tone="data.status === 'Recebido' ? 'positive' : 'neutral'"
@@ -215,12 +237,9 @@
                 <MoneyAmount :value="detailTotal" class="block text-right" />
               </template>
             </Column>
-            <Column style="width: 6.5rem">
+            <Column style="width: 7.5rem">
               <template #body="{ data }">
-                <RowActions
-                  :actions="[{ icon: 'pi pi-pencil', label: $t('common.actions.edit'), run: () => openDetail('edit', data) }]"
-                  @more="(e) => openRowMenu(e, data)"
-                />
+                <RowActions :actions="detailActions(data)" @more="(e) => openRowMenu(e, data)" />
               </template>
             </Column>
             <template #empty>
@@ -269,7 +288,7 @@ import AccountIcon from '../../components/ui/AccountIcon.vue';
 import AccountSelect from '../../components/ui/AccountSelect.vue';
 import StatusTag from '../../components/ui/StatusTag.vue';
 import MoneyAmount from '../../components/ui/MoneyAmount.vue';
-import RowActions from '../../components/ui/RowActions.vue';
+import RowActions, { type RowAction } from '../../components/ui/RowActions.vue';
 import type { MenuItem } from 'primevue/menuitem';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
@@ -399,6 +418,24 @@ const rowMenuItems = computed<MenuItem[]>(() => {
   ];
 });
 
+function detailActions(row: IncomeDetail): RowAction[] {
+  return [
+    {
+      icon: 'pi pi-check-circle',
+      label: t('common.actions.receive'),
+      visible: row.status === 'Em aberto',
+      run: () => receiveDetailFor(row._key ?? null),
+    },
+    {
+      icon: 'pi pi-undo',
+      label: t('common.actions.undoReceipt'),
+      visible: row.status === 'Recebido',
+      run: () => unreceiveDetailFor(row._key ?? null),
+    },
+    { icon: 'pi pi-pencil', label: t('common.actions.edit'), run: () => openDetail('edit', row) },
+  ];
+}
+
 const hasDetail = computed(() => form.detail.length > 0);
 
 const detailTotal = computed(() =>
@@ -482,6 +519,7 @@ watch(
         form.notes = income.notes ?? '';
         form.detail = (income.detail ?? []).map((d, idx) => ({
           ...d,
+          _currency: d._currency ?? cur.find((c) => c._id === d.currency_id),
           _key: `loaded-${idx}-${d._id ?? Math.random().toString(36).slice(2)}`,
         }));
         recomputeTotals();

@@ -12,8 +12,16 @@
       </template>
       <template #actions>
         <Button
+          icon="pi pi-calendar-clock"
+          :label="isMobile ? undefined : $t('ui.recurring.button')"
+          severity="secondary"
+          outlined
+          :aria-label="$t('expenses.recurring.title')"
+          @click="recurring?.openList()"
+        />
+        <Button
           icon="pi pi-calendar-plus"
-          :label="isMobile ? undefined : $t('expenses.generator.title')"
+          :label="isMobile ? undefined : $t('expenses.generator.button')"
           severity="secondary"
           outlined
           :aria-label="$t('expenses.generator.title')"
@@ -52,6 +60,12 @@
           <template #body="{ data }">
             <span class="flex min-w-0 items-center gap-2">
               <span class="truncate font-medium">{{ data.description }}</span>
+              <i
+                v-if="data.recurring_id"
+                class="pi pi-calendar-clock shrink-0 text-[11px] text-muted-color"
+                :aria-label="$t('ui.recurring.linked')"
+                v-tooltip.top="$t('ui.recurring.linked')"
+              />
               <i
                 v-if="data.scheduledPayment"
                 class="pi pi-sync shrink-0 text-[11px] text-muted-color"
@@ -156,6 +170,13 @@
           <template #status>
             <span class="flex items-center gap-1.5">
               <StatusTag
+                v-if="row.recurring_id"
+                tone="neutral"
+                icon="pi pi-calendar-clock"
+                :label="$t('ui.recurring.linked')"
+                icon-only
+              />
+              <StatusTag
                 v-if="row.scheduledPayment"
                 tone="neutral"
                 icon="pi pi-sync"
@@ -200,6 +221,8 @@
       @load-error="onLoadError"
       @save-error="onSaveError"
     />
+
+    <RecurringManager ref="recurring" kind="expense" @changed="fetchAll" />
   </div>
 </template>
 
@@ -236,6 +259,7 @@ import { formatShortDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
 import GeneratorDialog from '../components/GeneratorDialog.vue';
 import RepeatEntryDialog from '../components/RepeatEntryDialog.vue';
+import RecurringManager from '../components/recurring/RecurringManager.vue';
 import ExpenseFormDialog from './expenses/ExpenseFormDialog.vue';
 
 const toast = useToast();
@@ -249,6 +273,7 @@ const { rows, loading, balance, fetchAll: fetchExpenses, create, update, remove,
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
 const generatorVisible = ref(false);
+const recurring = ref<InstanceType<typeof RecurringManager> | null>(null);
 
 const repeatDialog = reactive<{ visible: boolean; source: Expense | null }>({
   visible: false,
@@ -283,6 +308,13 @@ const rowMenuItems = computed<MenuItem[]>(() => {
     },
     { label: t('expenses.menu.clone'), icon: 'pi pi-clone', command: () => openExpense('clone', row._id) },
     { label: t('expenses.menu.repeat'), icon: 'pi pi-calendar-plus', command: () => openRepeat(row) },
+    row.recurring_id
+      ? { label: t('ui.recurring.menu.edit'), icon: 'pi pi-calendar-clock', command: () => recurring.value?.openEdit(row.recurring_id!) }
+      : {
+          label: t('ui.recurring.menu.make'),
+          icon: 'pi pi-calendar-clock',
+          command: () => recurring.value?.makeRecurring(row),
+        },
     { separator: true },
     {
       label: t('expenses.menu.delete'),
@@ -370,7 +402,7 @@ async function onExpenseSubmit(payload: ExpenseFormPayload, mode: 'new' | 'edit'
 
 function onGeneratorSubmit() {
   generatorVisible.value = false;
-  toast.add({ severity: 'success', summary: t('expenses.success.generated'), life: 4000 });
+  toast.add({ severity: 'success', summary: t('expenses.success.created'), life: 4000 });
   fetchAll();
 }
 
@@ -381,7 +413,7 @@ function openRepeat(row: Expense) {
 
 function onRepeatSubmit() {
   repeatDialog.visible = false;
-  toast.add({ severity: 'success', summary: t('expenses.success.generated'), life: 4000 });
+  toast.add({ severity: 'success', summary: t('expenses.success.created'), life: 4000 });
   fetchAll();
 }
 
