@@ -26,10 +26,20 @@ module.exports = function (app, url) {
         recurringService.get(utils.getUserId(req), query.type, sendJson(res), sendError(res));
     })
 
-    // Declared before /api/recurring/:id so "candidates" isn't read as an id.
+    // Declared before /api/recurring/:id so "candidates" and "entries" aren't read as ids.
     app.get('/api/recurring/candidates', utils.ensureAuth, function (req, res) {
         var query = url.parse(req.url, true).query;
         recurringService.getLinkCandidates(utils.getUserId(req), query.type, query.entryId, sendJson(res), sendError(res));
+    })
+
+    app.get('/api/recurring/entries/preview', utils.ensureAuth, function (req, res) {
+        var query = url.parse(req.url, true).query;
+        recurringService.previewAllEntries(utils.getUserId(req), query.type, { from: query.from, to: query.to }, sendJson(res), sendError(res));
+    })
+
+    app.post('/api/recurring/entries', utils.ensureAuth, function (req, res) {
+        var body = req.body || {};
+        recurringService.createAllEntries(utils.getUserId(req), body.type, { from: body.from, to: body.to }, sendJson(res), sendError(res));
     })
 
     app.get('/api/recurring/:id', utils.ensureAuth, ensureRecurringUser, function (req, res) {

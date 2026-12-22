@@ -120,6 +120,11 @@ export function formatMonthYear(date: Date, style: 'short' | 'long' = 'long'): s
   return new Intl.DateTimeFormat(intlLocale(), { month: style, year: 'numeric' }).format(date);
 }
 
+/** "Jan – Dec 2027", or just "Jan 2027" when both are in the same month, in the user's format locale. */
+export function formatMonthRange(from: Date, to: Date): string {
+  return new Intl.DateTimeFormat(intlLocale(), { month: 'short', year: 'numeric' }).formatRange(from, to);
+}
+
 const numberFormatters = new Map<string, Intl.NumberFormat>();
 
 function getNumberFormatter(): Intl.NumberFormat {

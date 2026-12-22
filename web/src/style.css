@@ -336,6 +336,15 @@ body {
   .p-dialog:not(.p-confirmdialog) .p-dialog-footer .p-button.fc-footer-wide {
     flex-grow: 2;
   }
+
+  /* An extra action too long to share a row: it goes above the others */
+  .p-dialog:not(.p-confirmdialog) .p-dialog-footer:has(> .fc-footer-row) {
+    flex-wrap: wrap;
+  }
+
+  .p-dialog:not(.p-confirmdialog) .p-dialog-footer .p-button.fc-footer-row {
+    flex-basis: 100%;
+  }
 }
 
 .p-confirmdialog {
