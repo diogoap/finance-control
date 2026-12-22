@@ -145,6 +145,10 @@ export default {
       empty: 'No recurring expenses yet',
       emptyHint: 'Add bills that come every month, like rent or energy. When one changes, update it here and choose which months get the change.',
       deleteHeader: 'Delete recurring expense',
+      createAll: {
+        intro: 'Creates an entry a month for your recurring expense. Months that already have one are skipped. | Creates an entry a month for each of your {count} recurring expenses. Months that already have one are skipped.',
+        summary: 'Creates 1 expense for {months}. | Creates {count} expenses for {months}.',
+      },
       success: {
         saved: 'Recurring expense saved!',
         deleted: 'Recurring expense deleted!',
@@ -229,6 +233,10 @@ export default {
       empty: 'No recurring incomes yet',
       emptyHint: 'Add income that comes every month, like your salary. When it changes, update it here and choose which months get the change.',
       deleteHeader: 'Delete recurring income',
+      createAll: {
+        intro: 'Creates an entry a month for your recurring income. Months that already have one are skipped. | Creates an entry a month for each of your {count} recurring incomes. Months that already have one are skipped.',
+        summary: 'Creates 1 income for {months}. | Creates {count} incomes for {months}.',
+      },
       success: {
         saved: 'Recurring income saved!',
         deleted: 'Recurring income deleted!',
@@ -654,6 +662,11 @@ export default {
         errorOrder: "The last month can't be before the first.",
         errorTooLong: 'Choose at most {max} months.',
         create: 'Create',
+      },
+      createAll: {
+        button: 'Create entries for all',
+        counting: 'Counting entries…',
+        allExist: 'All of them already have an entry in every month of this range.',
       },
       link: {
         title: 'Link existing entries',

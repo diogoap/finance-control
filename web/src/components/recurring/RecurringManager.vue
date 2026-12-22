@@ -7,6 +7,7 @@
     @new="openNew"
     @edit="(item) => openEdit(item._id)"
     @create-entries="(item) => openTarget(entriesDialog, item)"
+    @create-all="openCreateAll"
     @delete="(item) => openTarget(deleteDialog, item)"
     @load-error="onLoadError"
   />
@@ -33,6 +34,16 @@
     @save-error="onSaveError"
   />
 
+  <RecurringCreateAllDialog
+    :visible="createAllDialog.visible"
+    :kind="kind"
+    :items="createAllDialog.items"
+    @done="onAllEntriesCreated"
+    @close="createAllDialog.visible = false"
+    @load-error="onLoadError"
+    @save-error="onSaveError"
+  />
+
   <RecurringDeleteDialog
     :visible="deleteDialog.visible"
     :kind="kind"
@@ -51,6 +62,7 @@ import { useI18n } from 'vue-i18n';
 import RecurringListDialog from './RecurringListDialog.vue';
 import RecurringFormDialog, { type RecurringSaved } from './RecurringFormDialog.vue';
 import RecurringEntriesDialog from './RecurringEntriesDialog.vue';
+import RecurringCreateAllDialog from './RecurringCreateAllDialog.vue';
 import RecurringDeleteDialog from './RecurringDeleteDialog.vue';
 import type { Recurring, RecurringEntry, RecurringKind } from '../../composables/useRecurring';
 
@@ -77,6 +89,7 @@ const formDialog = reactive<{
 type TargetDialog = { visible: boolean; item: Recurring | null };
 const entriesDialog = reactive<TargetDialog>({ visible: false, item: null });
 const deleteDialog = reactive<TargetDialog>({ visible: false, item: null });
+const createAllDialog = reactive<{ visible: boolean; items: Recurring[] }>({ visible: false, items: [] });
 
 function openList() {
   listVisible.value = true;
@@ -97,6 +110,11 @@ function makeRecurring(entry: RecurringEntry) {
 function openTarget(dialog: TargetDialog, item: Recurring) {
   dialog.item = item;
   dialog.visible = true;
+}
+
+function openCreateAll(items: Recurring[]) {
+  createAllDialog.items = items;
+  createAllDialog.visible = true;
 }
 
 function counts(parts: [string, number | undefined][]): string | undefined {
@@ -127,6 +145,15 @@ function onSaved(result: RecurringSaved) {
 
 function onEntriesCreated(result: { created: number; skipped: number }) {
   entriesDialog.visible = false;
+  entriesDone(result);
+}
+
+function onAllEntriesCreated(result: { created: number; skipped: number }) {
+  createAllDialog.visible = false;
+  entriesDone(result);
+}
+
+function entriesDone(result: { created: number; skipped: number }) {
   done(
     t('ui.recurring.success.created', { count: result.created }, result.created),
     counts([['ui.recurring.success.skipped', result.skipped]]),

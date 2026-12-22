@@ -78,6 +78,15 @@ export interface MonthRange {
   to: string;
 }
 
+/** Entries created (or, in a preview, to create) for every recurring item of one kind. */
+export interface AllEntriesResult {
+  /** How many recurring items there are. */
+  items: number;
+  created: number;
+  /** Months that already had an entry, added up over all the items. */
+  skipped: number;
+}
+
 export function recurringType(kind: RecurringKind): RecurringType {
   return kind === 'expense' ? 'Despesa' : 'Receita';
 }
@@ -124,10 +133,32 @@ export function useRecurring(kind: RecurringKind) {
     return data;
   }
 
+  async function previewAllEntries(range: MonthRange): Promise<AllEntriesResult> {
+    const query = `type=${type}&from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
+    const { data } = await api.get<AllEntriesResult>(`/recurring/entries/preview?${query}`);
+    return data;
+  }
+
+  async function createAllEntries(range: MonthRange): Promise<AllEntriesResult> {
+    const { data } = await api.post<AllEntriesResult>('/recurring/entries', { type, ...range });
+    return data;
+  }
+
   async function linkCandidates(entryId: string): Promise<RecurringEntry[]> {
     const { data } = await api.get<RecurringEntry[]>(`/recurring/candidates?type=${type}&entryId=${entryId}`);
     return data;
   }
 
-  return { list, getById, create, update, remove, entries, createEntries, linkCandidates };
+  return {
+    list,
+    getById,
+    create,
+    update,
+    remove,
+    entries,
+    createEntries,
+    previewAllEntries,
+    createAllEntries,
+    linkCandidates,
+  };
 }

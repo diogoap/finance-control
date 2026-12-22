@@ -81,6 +81,15 @@
     <Menu ref="menu" :model="menuItems" :popup="true" append-to="body" />
 
     <template #footer>
+      <Button
+        v-if="items.length > 0"
+        :label="$t('ui.recurring.createAll.button')"
+        icon="pi pi-calendar-plus"
+        severity="secondary"
+        outlined
+        class="fc-footer-row sm:mr-auto"
+        @click="emit('create-all', items)"
+      />
       <Button :label="$t('common.actions.close')" severity="secondary" text @click="emit('close')" />
       <Button
         v-if="items.length > 0"
@@ -126,6 +135,7 @@ const emit = defineEmits<{
   (e: 'new'): void;
   (e: 'edit', item: Recurring): void;
   (e: 'create-entries', item: Recurring): void;
+  (e: 'create-all', items: Recurring[]): void;
   (e: 'delete', item: Recurring): void;
   (e: 'load-error', status: number | string): void;
 }>();

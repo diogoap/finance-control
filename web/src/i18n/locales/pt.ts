@@ -145,6 +145,10 @@ export default {
       empty: 'Nenhuma despesa recorrente ainda',
       emptyHint: 'Cadastre contas que chegam todo mês, como aluguel ou energia. Quando uma mudar, atualize aqui e escolha quais meses recebem a mudança.',
       deleteHeader: 'Excluir despesa recorrente',
+      createAll: {
+        intro: 'Cria um lançamento por mês para a sua despesa recorrente. Meses que já têm lançamento ficam de fora. | Cria um lançamento por mês para cada uma das suas {count} despesas recorrentes. Meses que já têm lançamento ficam de fora.',
+        summary: 'Cria 1 despesa em {months}. | Cria {count} despesas em {months}.',
+      },
       success: {
         saved: 'Despesa recorrente salva com sucesso!',
         deleted: 'Despesa recorrente excluída com sucesso!',
@@ -229,6 +233,10 @@ export default {
       empty: 'Nenhuma receita recorrente ainda',
       emptyHint: 'Cadastre receitas que chegam todo mês, como o salário. Quando uma mudar, atualize aqui e escolha quais meses recebem a mudança.',
       deleteHeader: 'Excluir receita recorrente',
+      createAll: {
+        intro: 'Cria um lançamento por mês para a sua receita recorrente. Meses que já têm lançamento ficam de fora. | Cria um lançamento por mês para cada uma das suas {count} receitas recorrentes. Meses que já têm lançamento ficam de fora.',
+        summary: 'Cria 1 receita em {months}. | Cria {count} receitas em {months}.',
+      },
       success: {
         saved: 'Receita recorrente salva com sucesso!',
         deleted: 'Receita recorrente excluída com sucesso!',
@@ -654,6 +662,11 @@ export default {
         errorOrder: 'O último mês não pode ser antes do primeiro.',
         errorTooLong: 'Escolha no máximo {max} meses.',
         create: 'Criar',
+      },
+      createAll: {
+        button: 'Criar lançamentos para todas',
+        counting: 'Contando lançamentos…',
+        allExist: 'Todas já têm lançamento em todos os meses deste período.',
       },
       link: {
         title: 'Vincular lançamentos existentes',
