@@ -38,6 +38,7 @@ export interface Expense {
   _accountNames?: string;
   _categoryNames?: string;
   _currencyCodes?: string;
+  recurring_id?: string | null;
   detail: ExpenseDetail[];
 }
 

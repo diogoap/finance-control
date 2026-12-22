@@ -115,6 +115,11 @@ export function formatShortDate(value: string | Date | null | undefined): string
   return getDateFormatter().format(d);
 }
 
+/** "Dec 2026" (`short`) or "December 2026" (`long`) for a local date, in the user's format locale. */
+export function formatMonthYear(date: Date, style: 'short' | 'long' = 'long'): string {
+  return new Intl.DateTimeFormat(intlLocale(), { month: style, year: 'numeric' }).format(date);
+}
+
 const numberFormatters = new Map<string, Intl.NumberFormat>();
 
 function getNumberFormatter(): Intl.NumberFormat {

@@ -12,6 +12,14 @@
       </template>
       <template #actions>
         <Button
+          icon="pi pi-calendar-clock"
+          :label="isMobile ? undefined : $t('ui.recurring.button')"
+          severity="secondary"
+          outlined
+          :aria-label="$t('incomes.recurring.title')"
+          @click="recurring?.openList()"
+        />
+        <Button
           icon="pi pi-calendar-plus"
           :label="isMobile ? undefined : $t('incomes.generator.title')"
           severity="secondary"
@@ -52,6 +60,12 @@
           <template #body="{ data }">
             <span class="flex min-w-0 items-center gap-2">
               <span class="truncate font-medium">{{ data.description }}</span>
+              <i
+                v-if="data.recurring_id"
+                class="pi pi-calendar-clock shrink-0 text-[11px] text-muted-color"
+                :aria-label="$t('ui.recurring.linked')"
+                v-tooltip.top="$t('ui.recurring.linked')"
+              />
             </span>
           </template>
           <template #footer>
@@ -147,7 +161,18 @@
             <span class="truncate">{{ row._categoryNames }}</span>
           </template>
           <template #amount><MoneyAmount :value="row.amount" :currency="row._currencyCodes" /></template>
-          <template #status><StatusTag v-bind="statusOf(row)" /></template>
+          <template #status>
+            <span class="flex items-center gap-1.5">
+              <StatusTag
+                v-if="row.recurring_id"
+                tone="neutral"
+                icon="pi pi-calendar-clock"
+                :label="$t('ui.recurring.linked')"
+                icon-only
+              />
+              <StatusTag v-bind="statusOf(row)" />
+            </span>
+          </template>
         </ListCard>
         <EmptyState v-if="!loading && filteredRows.length === 0" :title="emptyTitle" icon="pi pi-wallet" />
       </div>
@@ -183,6 +208,8 @@
       @load-error="onLoadError"
       @save-error="onSaveError"
     />
+
+    <RecurringManager ref="recurring" kind="income" @changed="fetchAll" />
   </div>
 </template>
 
@@ -219,6 +246,7 @@ import { formatShortDate } from '../lib/dateUtils';
 import { entryStatus } from '../lib/statusTags';
 import GeneratorDialog from '../components/GeneratorDialog.vue';
 import RepeatEntryDialog from '../components/RepeatEntryDialog.vue';
+import RecurringManager from '../components/recurring/RecurringManager.vue';
 import IncomeFormDialog from './incomes/IncomeFormDialog.vue';
 
 const toast = useToast();
@@ -232,6 +260,7 @@ const { rows, loading, balance, fetchAll: fetchIncomes, create, update, remove, 
 const { searchTerm, filteredRows } = useSearchFilter(rows);
 
 const generatorVisible = ref(false);
+const recurring = ref<InstanceType<typeof RecurringManager> | null>(null);
 
 const repeatDialog = reactive<{ visible: boolean; source: Income | null }>({
   visible: false,
@@ -266,6 +295,14 @@ const rowMenuItems = computed<MenuItem[]>(() => {
     },
     { label: t('incomes.menu.clone'), icon: 'pi pi-clone', command: () => openIncome('clone', row._id) },
     { label: t('incomes.menu.repeat'), icon: 'pi pi-calendar-plus', command: () => openRepeat(row) },
+    row.recurring_id
+      ? { label: t('ui.recurring.menu.edit'), icon: 'pi pi-calendar-clock', command: () => recurring.value?.openEdit(row.recurring_id!) }
+      : {
+          label: t('ui.recurring.menu.make'),
+          icon: 'pi pi-calendar-clock',
+          visible: row.detail.length === 0,
+          command: () => recurring.value?.makeRecurring(row),
+        },
     { separator: true },
     {
       label: t('incomes.menu.delete'),
