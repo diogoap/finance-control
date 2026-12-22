@@ -23,8 +23,23 @@ var generatorParametersSchema = {
         "user_id": { "type": "string" },
         "currency_id": { "type": "string" },
         "status": { "type": "string", "enum": ["Em aberto", "Pago", "Recebido"] },
+        // Split lines; each entry gets all of them, and its amount is their total.
+        "detail": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "description": { "type": "string", "minLength": 1, "maxLength": 100 },
+                    "amount": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+                    "category_id": { "type": "string", "minLength": 1 },
+                    "account_id": { "type": "string", "minLength": 1 },
+                    "currency_id": { "type": "string", "minLength": 1 }
+                },
+                "required": ["description", "amount", "category_id", "account_id", "currency_id"]
+            }
+        }
     },
-    "required": ["type", "initialDate", "installments", "dueDateType", "amount", "description", "descriptionInstallmentNumber", "category_id", "account_id", "user_id", "currency_id"],
+    "required": ["type", "initialDate", "installments", "dueDateType", "amount", "description", "descriptionInstallmentNumber", "user_id"],
     "oneOf": [
         { "properties": { "dueDateType": { "enum": ["PrimeiroDia", "UltimoDia"] } } },
         {
@@ -32,13 +47,31 @@ var generatorParametersSchema = {
             "required": ["dueDateTypeDay"]
         }
     ],
-    // Optional; generated entries are open unless the matching done status is sent.
-    "anyOf": [
-        { "properties": { "status": { "enum": ["Em aberto"] } } },
-        { "properties": { "type": { "enum": ["Despesa"] }, "status": { "enum": ["Pago"] } } },
-        { "properties": { "type": { "enum": ["Receita"] }, "status": { "enum": ["Recebido"] } } }
+    "allOf": [
+        // Optional; generated entries are open unless the matching done status is sent.
+        {
+            "anyOf": [
+                { "properties": { "status": { "enum": ["Em aberto"] } } },
+                { "properties": { "type": { "enum": ["Despesa"] }, "status": { "enum": ["Pago"] } } },
+                { "properties": { "type": { "enum": ["Receita"] }, "status": { "enum": ["Recebido"] } } }
+            ]
+        },
+        // Split lines replace the account, category and currency.
+        {
+            "anyOf": [
+                { "required": ["account_id", "category_id", "currency_id"] },
+                {
+                    "properties": { "detail": { "minItems": 1 } },
+                    "required": ["detail"]
+                }
+            ]
+        }
     ]
 };
+
+function hasLines(params) {
+    return Array.isArray(params.detail) && params.detail.length > 0;
+}
 
 var entryTypes = {
     Despesa: { model: Expenses, doneStatus: 'Pago', doneAmountField: 'amountPaid' },
@@ -139,15 +172,31 @@ function createItems(params) {
             item = new Incomes();
         }
 
-        item.amount = params.amount;
         item.description = installmentDescription(params.description, params, i);
         item.dueDate = dueDates[i - 1];
-
         item.status = params.status || 'Em aberto';
+
+        if (hasLines(params)) {
+            item.amount = 0;
+            params.detail.forEach(function (det) {
+                item.detail.push({
+                    description: det.description,
+                    amount: det.amount,
+                    category_id: det.category_id,
+                    account_id: det.account_id,
+                    currency_id: det.currency_id,
+                    status: item.status
+                });
+                item.amount += det.amount;
+            });
+        } else {
+            item.amount = params.amount;
+            item.category_id = params.category_id;
+            item.account_id = params.account_id;
+            item.currency_id = params.currency_id;
+        }
+
         item[entryTypes[params.type].doneAmountField] = item.status == entryTypes[params.type].doneStatus ? item.amount : 0;
-        item.category_id = params.category_id;
-        item.account_id = params.account_id;
-        item.currency_id = params.currency_id;
         item.notes = params.notes;
         item.user_id = params.user_id;
 
@@ -210,6 +259,11 @@ module.exports = {
 
     create: function (userId, generatorParameters, callbackSuccess, callbackError) {
         generatorParameters.user_id = userId;
+        if (hasLines(generatorParameters)) {
+            generatorParameters.amount = generatorParameters.detail.reduce(function (total, det) {
+                return total + (det != null && typeof det.amount == 'number' ? det.amount : 0);
+            }, 0);
+        }
         var val = new Validator().validate(generatorParameters, generatorParametersSchema);
 
         if (val.errors.length == 0) {
