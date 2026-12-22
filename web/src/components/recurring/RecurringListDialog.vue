@@ -20,48 +20,62 @@
       <Button :label="$t(`${prefix}.recurring.new`)" icon="pi pi-plus" @click="emit('new')" />
     </EmptyState>
 
-    <div v-else class="divide-y divide-line-subtle overflow-hidden rounded-xl border border-line">
-      <ListCard
-        v-for="item in items"
-        :key="item._id"
-        :title="item.description"
-        @open="emit('edit', item)"
-        @more="(e) => openMenu(e, item)"
-      >
-        <template #leading>
-          <div
-            class="fc-leading flex shrink-0 flex-col items-center justify-center rounded-xl bg-surface-100 leading-none dark:bg-surface-800"
-            aria-hidden="true"
-          >
-            <span class="text-[10px] font-semibold uppercase tracking-wide text-muted-color">
-              {{ $t('ui.recurring.dayShort') }}
-            </span>
-            <span class="mt-0.5 text-[15px] font-semibold tabular-nums">{{ item.day }}</span>
-          </div>
-        </template>
-        <template #meta>
-          <AccountIcons :accounts="accountsOf(item)" size="xs" />
-          <span class="truncate">{{ item._categoryNames }}</span>
-        </template>
-        <template #amount>
-          <MoneyAmount
-            :value="item.amount"
-            :currency="(item._currency ?? item.detail?.[0]?._currency)?.currencyCode"
-          />
-        </template>
-        <template #status>
-          <span class="flex items-center gap-1.5">
-            <StatusTag
-              v-if="kind === 'expense' && item.scheduledPayment"
-              tone="neutral"
-              icon="pi pi-sync"
-              :label="$t('expenses.directDebit')"
-              icon-only
+    <div v-else class="overflow-hidden rounded-xl border border-line">
+      <div class="divide-y divide-line-subtle">
+        <ListCard
+          v-for="item in items"
+          :key="item._id"
+          :title="item.description"
+          @open="emit('edit', item)"
+          @more="(e) => openMenu(e, item)"
+        >
+          <template #leading>
+            <div
+              class="fc-leading flex shrink-0 flex-col items-center justify-center rounded-xl bg-surface-100 leading-none dark:bg-surface-800"
+              aria-hidden="true"
+            >
+              <span class="text-[10px] font-semibold uppercase tracking-wide text-muted-color">
+                {{ $t('ui.recurring.dayShort') }}
+              </span>
+              <span class="mt-0.5 text-[15px] font-semibold tabular-nums">{{ item.day }}</span>
+            </div>
+          </template>
+          <template #meta>
+            <AccountIcons :accounts="accountsOf(item)" size="xs" />
+            <span class="truncate">{{ item._categoryNames }}</span>
+          </template>
+          <template #amount>
+            <MoneyAmount
+              :value="item.amount"
+              :currency="(item._currency ?? item.detail?.[0]?._currency)?.currencyCode"
             />
-            <StatusTag v-bind="coverage(item)" />
+          </template>
+          <template #status>
+            <span class="flex items-center gap-1.5">
+              <StatusTag
+                v-if="kind === 'expense' && item.scheduledPayment"
+                tone="neutral"
+                icon="pi pi-sync"
+                :label="$t('expenses.directDebit')"
+                icon-only
+              />
+              <StatusTag v-bind="coverage(item)" />
+            </span>
+          </template>
+        </ListCard>
+      </div>
+
+      <!-- Totals, with the amount lined up with the ones above (past the rows' menu button) -->
+      <div class="flex items-center gap-3 border-t border-line py-2.5 pl-4 pr-1.5 text-[13px] text-muted-color">
+        <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <span class="font-medium">{{ $t('common.records', { count: items.length }) }}</span>
+          <span class="flex items-center gap-1.5">
+            {{ $t('ui.list.total') }}
+            <MoneyAmount :value="total" class="font-semibold text-color" />
           </span>
-        </template>
-      </ListCard>
+        </div>
+        <span class="w-8 shrink-0" aria-hidden="true" />
+      </div>
     </div>
 
     <Menu ref="menu" :model="menuItems" :popup="true" append-to="body" />
@@ -122,6 +136,7 @@ const recurringApi = useRecurring(props.kind);
 const prefix = computed(() => (props.kind === 'expense' ? 'expenses' : 'incomes'));
 const loading = ref(false);
 const items = ref<Recurring[]>([]);
+const total = computed(() => items.value.reduce((acc, item) => acc + (item.amount ?? 0), 0));
 
 const menu = ref();
 const menuTarget = ref<Recurring | null>(null);
