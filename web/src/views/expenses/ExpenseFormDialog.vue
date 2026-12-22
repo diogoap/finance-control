@@ -227,12 +227,9 @@
                 <MoneyAmount :value="detailTotal" class="block text-right" />
               </template>
             </Column>
-            <Column style="width: 6.5rem">
+            <Column style="width: 7.5rem">
               <template #body="{ data }">
-                <RowActions
-                  :actions="[{ icon: 'pi pi-pencil', label: $t('common.actions.edit'), run: () => openDetail('edit', data) }]"
-                  @more="(e) => openRowMenu(e, data)"
-                />
+                <RowActions :actions="detailActions(data)" @more="(e) => openRowMenu(e, data)" />
               </template>
             </Column>
             <template #empty>
@@ -282,7 +279,7 @@ import AccountIcon from '../../components/ui/AccountIcon.vue';
 import AccountSelect from '../../components/ui/AccountSelect.vue';
 import StatusTag from '../../components/ui/StatusTag.vue';
 import MoneyAmount from '../../components/ui/MoneyAmount.vue';
-import RowActions from '../../components/ui/RowActions.vue';
+import RowActions, { type RowAction } from '../../components/ui/RowActions.vue';
 import type { MenuItem } from 'primevue/menuitem';
 import { useConfirm } from 'primevue/useconfirm';
 import { useI18n } from 'vue-i18n';
@@ -413,6 +410,24 @@ const rowMenuItems = computed<MenuItem[]>(() => {
     },
   ];
 });
+
+function detailActions(row: ExpenseDetail): RowAction[] {
+  return [
+    {
+      icon: 'pi pi-check-circle',
+      label: t('common.actions.pay'),
+      visible: row.status === 'Em aberto',
+      run: () => payDetailFor(row._key ?? null),
+    },
+    {
+      icon: 'pi pi-undo',
+      label: t('common.actions.undoPayment'),
+      visible: row.status === 'Pago',
+      run: () => unpayDetailFor(row._key ?? null),
+    },
+    { icon: 'pi pi-pencil', label: t('common.actions.edit'), run: () => openDetail('edit', row) },
+  ];
+}
 
 const hasDetail = computed(() => form.detail.length > 0);
 
