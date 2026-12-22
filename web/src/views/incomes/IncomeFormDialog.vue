@@ -181,12 +181,28 @@
             @row-dblclick="(e) => openDetail('edit', e.data)"
           >
             <Column field="description" :header="$t('common.fields.description')">
-              <template #body="{ data }"><span class="font-medium">{{ data.description }}</span></template>
+              <template #body="{ data }">
+                <span class="block font-medium">{{ data.description }}</span>
+                <!-- Phones have no Account or Status column, so they go under the description -->
+                <span class="mt-1 flex items-center gap-1.5 sm:hidden">
+                  <AccountIcon v-if="data._account" :account="data._account" size="xs" />
+                  <StatusTag
+                    :tone="data.status === 'Recebido' ? 'positive' : 'neutral'"
+                    :label="data.status === 'Recebido' ? $t('ui.status.received') : $t('ui.status.open')"
+                  />
+                </span>
+              </template>
               <template #footer>
-                <span class="font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
+                <span class="whitespace-nowrap font-medium text-muted-color">{{ $t('common.records', { count: form.detail.length }) }}</span>
               </template>
             </Column>
-            <Column :header="$t('common.fields.account')" style="width: 5rem">
+            <Column
+              :header="$t('common.fields.account')"
+              style="width: 5rem"
+              class="max-sm:hidden"
+              header-class="max-sm:hidden"
+              footer-class="max-sm:hidden"
+            >
               <template #body="{ data }">
                 <AccountIcon v-if="data._account" :account="data._account" />
               </template>
@@ -199,7 +215,13 @@
             >
               <template #body="{ data }">{{ data._category?.name ?? '' }}</template>
             </Column>
-            <Column :header="$t('common.fields.status')" style="width: 7rem">
+            <Column
+              :header="$t('common.fields.status')"
+              style="width: 7rem"
+              class="max-sm:hidden"
+              header-class="max-sm:hidden"
+              footer-class="max-sm:hidden"
+            >
               <template #body="{ data }">
                 <StatusTag
                   :tone="data.status === 'Recebido' ? 'positive' : 'neutral'"
