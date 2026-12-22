@@ -229,6 +229,7 @@ module.exports = {
                     description: "$description", dueDate: "$dueDate", scheduledPayment: "$scheduledPayment",
                     amount: "$amount", category_id: "$category_id", account_id: "$account_id", currency_id: "$currency_id",
                     amountPaid: "$amountPaid", status: "$status", notes: "$notes", user_id: "$user_id", detail: "$detail",
+                    recurring_id: "$recurring_id",
                     dueDateOnlyDate: { $dateToString: { format: "%Y-%m-%d", date: "$dueDate" } }
                 }
             },
