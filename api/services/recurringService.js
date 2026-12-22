@@ -260,8 +260,8 @@ function newEntry(recurring, year, month) {
     return item;
 }
 
-// One open entry per month, skipping months that already have one from this recurring item.
-function createMissingEntries(recurring, months) {
+// The months that don't have an entry from this recurring item yet.
+function missingMonths(recurring, months) {
     var model = entryTypes[recurring.type].model;
     var first = months[0], last = months[months.length - 1];
 
@@ -275,14 +275,56 @@ function createMissingEntries(recurring, months) {
             taken[monthKey(entry.dueDate)] = true;
         });
 
-        var items = months
-            .filter(function (m) { return !taken[m.year * 12 + m.month]; })
-            .map(function (m) { return newEntry(recurring, m.year, m.month); });
+        return months.filter(function (m) { return !taken[m.year * 12 + m.month]; });
+    });
+}
+
+// One open entry per month, skipping months that already have one from this recurring item.
+function createMissingEntries(recurring, months) {
+    var model = entryTypes[recurring.type].model;
+
+    return missingMonths(recurring, months).then(function (missing) {
+        var items = missing.map(function (m) { return newEntry(recurring, m.year, m.month); });
 
         return model.create(items).then(function () {
             return { created: items.length, skipped: months.length - items.length };
         });
     });
+}
+
+// Creates the missing entries in the range for every recurring expense or
+// income of the user, or with `dryRun` only counts them. Sends how many
+// recurring items there are and how many entries were (or would be) created
+// and skipped.
+function rangeForAll(userId, type, range, dryRun, callbackSuccess, callbackError) {
+    if (entryTypes[type] == undefined) {
+        return callbackError('invalid type', 400);
+    }
+
+    var months = monthsIn(range);
+    if (months == null) {
+        return callbackError('invalid range', 400);
+    }
+
+    Recurring.find({ user_id: userId, type: type }).then(function (list) {
+        return Promise.all(list.map(function (recurring) {
+            if (!dryRun) {
+                return createMissingEntries(recurring, months);
+            }
+            return missingMonths(recurring, months).then(function (missing) {
+                return { created: missing.length, skipped: months.length - missing.length };
+            });
+        })).then(function (results) {
+            callbackSuccess(results.reduce(function (total, result) {
+                total.created += result.created;
+                total.skipped += result.skipped;
+                return total;
+            }, { items: list.length, created: 0, skipped: 0 }));
+        });
+    })
+        .then(null, function (error) {
+            callbackError(error, 400);
+        });
 }
 
 // A new day keeps the entry in its own month. Paid or received entries stay
@@ -555,6 +597,16 @@ module.exports = {
             .then(null, function (error) {
                 callbackError(error, 400);
             });
+    },
+
+    // Entries for every recurring expense or income of the user, e.g. a whole new year.
+    createAllEntries: function (userId, type, range, callbackSuccess, callbackError) {
+        rangeForAll(userId, type, range, false, callbackSuccess, callbackError);
+    },
+
+    // What createAllEntries would send for the same range, without creating anything.
+    previewAllEntries: function (userId, type, range, callbackSuccess, callbackError) {
+        rangeForAll(userId, type, range, true, callbackSuccess, callbackError);
     },
 
     // Unlinked entries from the source entry's month on with the same
