@@ -539,6 +539,7 @@ export default {
     dialog: {
       lines: 'Detalhamento',
       addLine: 'Adicionar item',
+      linesHint: 'Opcional: divida entre contas ou categorias.',
     },
     nav: {
       more: 'Mais',
@@ -675,6 +676,7 @@ export default {
         yes: 'Sim',
         no: 'Não',
         empty: '(vazio)',
+        noLines: 'Sem detalhamento',
       },
       delete: {
         message: 'Os lançamentos continuam na sua lista e ainda podem ser editados um a um. Só deixam de receber as alterações da recorrência.',

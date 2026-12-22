@@ -92,8 +92,10 @@ const { t } = useI18n();
 const allSelected = computed(() => props.entries.length > 0 && selected.value.length === props.entries.length);
 const someSelected = computed(() => selected.value.length > 0 && !allSelected.value);
 
+// Split entries have no currency of their own, so their first line's is used.
 function currencyOf(entry: RecurringEntry): string | undefined {
-  return props.currencies.find((c) => c._id === entry.currency_id)?.currencyCode;
+  const id = entry.currency_id ?? entry.detail?.[0]?.currency_id;
+  return props.currencies.find((c) => c._id === id)?.currencyCode;
 }
 
 function toggle(id: string, checked: boolean) {

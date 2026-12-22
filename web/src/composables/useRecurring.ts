@@ -4,16 +4,32 @@ import type { Account, CategoryRef, Currency } from './useReferenceData';
 export type RecurringKind = 'expense' | 'income';
 export type RecurringType = 'Despesa' | 'Receita';
 
-/** What the user edits on a recurring expense or income. */
+/** One line of a recurring item split across accounts or categories. */
+export interface RecurringLine {
+  description: string;
+  amount: number;
+  account_id: string;
+  category_id: string;
+  currency_id: string;
+  _account?: Account | null;
+  _category?: CategoryRef | null;
+  _currency?: Currency | null;
+}
+
+/**
+ * What the user edits on a recurring expense or income. With lines, account,
+ * category and currency are set per line and the amount is their total.
+ */
 export interface RecurringFields {
   description: string;
   day: number;
   amount: number;
   scheduledPayment?: boolean;
-  account_id: string;
-  category_id: string;
-  currency_id: string;
+  account_id?: string;
+  category_id?: string;
+  currency_id?: string;
   notes?: string;
+  detail?: RecurringLine[];
 }
 
 export interface Recurring extends RecurringFields {
@@ -22,8 +38,20 @@ export interface Recurring extends RecurringFields {
   _account?: Account | null;
   _category?: CategoryRef | null;
   _currency?: Currency | null;
+  /** Its category, or the categories of its lines. */
+  _categoryNames?: string;
   /** Due date of the last entry it created, or null if none are left. */
   lastDueDate?: string | null;
+}
+
+export interface RecurringEntryLine {
+  _id?: string;
+  description: string;
+  amount: number;
+  account_id: string;
+  category_id: string;
+  currency_id: string;
+  status: string;
 }
 
 /** An expense or income created by, or linked to, a recurring item. */
@@ -41,7 +69,7 @@ export interface RecurringEntry {
   currency_id?: string | null;
   notes?: string;
   recurring_id?: string | null;
-  detail?: unknown[];
+  detail?: RecurringEntryLine[];
 }
 
 /** First and last month to create entries for (API dates on the 1st of each month). */

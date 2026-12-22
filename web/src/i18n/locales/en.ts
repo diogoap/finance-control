@@ -539,6 +539,7 @@ export default {
     dialog: {
       lines: 'Split lines',
       addLine: 'Add line',
+      linesHint: 'Optional: split it across accounts or categories.',
     },
     nav: {
       more: 'More',
@@ -675,6 +676,7 @@ export default {
         yes: 'Yes',
         no: 'No',
         empty: '(empty)',
+        noLines: 'No lines',
       },
       delete: {
         message: 'Its entries stay in your list and you can still edit them one by one. They just stop getting its changes.',

@@ -3,7 +3,7 @@
     :visible="visible"
     :header="title"
     modal
-    :style="{ width: 'min(36rem, 95vw)' }"
+    :style="{ width: 'min(40rem, 95vw)' }"
     :closable="false"
     @update:visible="handleClose"
   >
@@ -34,6 +34,7 @@
           <label for="recurringAmount" class="text-sm font-medium">{{ $t('common.fields.amount') }}</label>
           <div class="flex gap-2">
             <Select
+              v-if="!hasLines"
               v-model="form.currency_id"
               :options="currencies"
               option-label="currencyCode"
@@ -44,15 +45,17 @@
               class="w-28 shrink-0"
             />
             <InputNumber
-              v-model="form.amount"
+              :model-value="hasLines ? linesTotal(form.detail) : form.amount"
               input-id="recurringAmount"
               fluid
               :min-fraction-digits="2"
               :max-fraction-digits="2"
+              :disabled="hasLines"
               :invalid="submitted && !!errors.amount"
               :locale="numberLocale"
               input-class="text-right"
               class="min-w-0 flex-1"
+              @update:model-value="(value: number | null) => (form.amount = value)"
             />
           </div>
           <small v-if="submitted && errors.currency_id" class="text-negative">{{ errors.currency_id }}</small>
@@ -74,7 +77,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-12 gap-3">
+      <div v-if="!hasLines" class="grid grid-cols-12 gap-3">
         <div class="col-span-12 sm:col-span-6 flex flex-col gap-1">
           <label for="recurringAccount" class="text-sm font-medium">{{ $t('common.fields.account') }}</label>
           <AccountSelect
@@ -110,6 +113,13 @@
         <label for="recurringNotes" class="text-sm font-medium">{{ $t('common.fields.notes') }}</label>
         <Textarea id="recurringNotes" v-model="form.notes" rows="1" autocomplete="off" />
       </div>
+
+      <SplitLinesEditor
+        v-model:lines="form.detail"
+        :kind="kind"
+        :defaults="{ account_id: form.account_id, category_id: form.category_id, currency_id: form.currency_id }"
+        @load-error="(status) => emit('load-error', status)"
+      />
 
       <template v-if="mode === 'new'">
         <div class="border-t border-line" />
@@ -193,9 +203,9 @@
         :entries="applyEntries"
         :kind="kind"
         :currencies="currencies"
-        :new-amount="changed.includes('amount') ? form.amount : null"
+        :new-amount="changed.includes('amount') ? fields().amount : null"
         :new-day="changed.includes('day') ? form.day : null"
-        :new-currency="changed.includes('currency_id') ? currencyCode(form.currency_id) : null"
+        :new-currency="changed.includes('currency_id') ? currencyCode(fields().currency_id) : null"
         :edited="editedByHand"
       />
       <p v-else class="m-0 rounded-xl border border-dashed border-line px-3 py-4 text-center text-sm text-muted-color">
@@ -219,6 +229,7 @@
       </template>
     </template>
   </Dialog>
+
 </template>
 
 <script setup lang="ts">
@@ -236,6 +247,7 @@ import { useI18n } from 'vue-i18n';
 import AccountSelect from '../ui/AccountSelect.vue';
 import RecurringRangePicker from './RecurringRangePicker.vue';
 import RecurringEntryChecklist from './RecurringEntryChecklist.vue';
+import SplitLinesEditor from '../SplitLinesEditor.vue';
 import {
   useReferenceData,
   type Account,
@@ -248,6 +260,7 @@ import {
   type RecurringEntry,
   type RecurringFields,
   type RecurringKind,
+  type RecurringLine,
 } from '../../composables/useRecurring';
 import { formatCurrency, formatMonthYear, fromApiDate } from '../../lib/dateUtils';
 import {
@@ -266,6 +279,7 @@ import {
   type RangePreset,
   type SyncedField,
 } from '../../lib/recurring';
+import { byDescription, linesTotal, lineValues, toSplitLine, type SplitLine } from '../../lib/splitLines';
 import { intlLocale } from '../../i18n';
 
 // Creates or edits a recurring expense or income. `fromEntry` starts from an
@@ -316,6 +330,8 @@ const linkedEntries = ref<RecurringEntry[]>([]);
 const candidates = ref<RecurringEntry[]>([]);
 const linkSelected = ref<string[]>([]);
 
+// Account, category, currency and amount stay in the form while it has
+// lines, so they come back if the user removes every line.
 const form = reactive<{
   description: string;
   day: number | null;
@@ -325,6 +341,7 @@ const form = reactive<{
   category_id: string;
   scheduledPayment: boolean;
   notes: string;
+  detail: SplitLine[];
 }>({
   description: '',
   day: null,
@@ -334,7 +351,10 @@ const form = reactive<{
   category_id: '',
   scheduledPayment: false,
   notes: '',
+  detail: [],
 });
+
+const hasLines = computed(() => form.detail.length > 0);
 
 const range = reactive<{ enabled: boolean; preset: RangePreset; from: Date | null; to: Date | null }>({
   enabled: true,
@@ -364,10 +384,12 @@ const errors = computed<Record<string, string>>(() => {
     out.description = t('common.errors.maxLength', { field: t('common.fields.description'), max: 100 });
   if (!form.day || form.day < 1 || form.day > 31)
     out.day = t('common.errors.requiredField', { field: t('ui.schedule.fields.day') });
-  if (!form.currency_id) out.currency_id = t('common.errors.requiredField', { field: t('common.fields.currency') });
-  if (!form.amount || form.amount <= 0) out.amount = t('common.errors.requiredField', { field: t('common.fields.amount') });
-  if (!form.account_id) out.account_id = t('common.errors.requiredField', { field: t('common.fields.account') });
-  if (!form.category_id) out.category_id = t('common.errors.requiredField', { field: t('common.fields.category') });
+  if (!hasLines.value) {
+    if (!form.currency_id) out.currency_id = t('common.errors.requiredField', { field: t('common.fields.currency') });
+    if (!form.amount || form.amount <= 0) out.amount = t('common.errors.requiredField', { field: t('common.fields.amount') });
+    if (!form.account_id) out.account_id = t('common.errors.requiredField', { field: t('common.fields.account') });
+    if (!form.category_id) out.category_id = t('common.errors.requiredField', { field: t('common.fields.category') });
+  }
   return out;
 });
 
@@ -413,6 +435,7 @@ watch(
           category_id: entry.category_id ?? '',
           scheduledPayment: !!entry.scheduledPayment,
           notes: entry.notes ?? '',
+          detail: lineValues(entry.detail ?? []),
         });
         const last = candidates.value[candidates.value.length - 1];
         resetRange(false, defaultPreset(last?.dueDate));
@@ -426,6 +449,7 @@ watch(
           category_id: '',
           scheduledPayment: false,
           notes: '',
+          detail: [],
         });
         resetRange(true, defaultPreset(null));
       }
@@ -448,6 +472,11 @@ function fillForm(source: RecurringFields) {
   form.category_id = source.category_id ?? '';
   form.scheduledPayment = !!source.scheduledPayment;
   form.notes = source.notes ?? '';
+  const refs = { accounts: accounts.value, categories: categories.value, currencies: currencies.value };
+  form.detail = (source.detail ?? []).map((line) => toSplitLine(line, refs)).sort(byDescription);
+  if (form.detail.length > 0 && !form.currency_id) {
+    form.currency_id = form.detail[0].currency_id;
+  }
 }
 
 function resetRange(enabled: boolean, preset: RangePreset) {
@@ -459,15 +488,19 @@ function resetRange(enabled: boolean, preset: RangePreset) {
 }
 
 function fields(): RecurringFields {
+  const detail = lineValues(form.detail);
   const out: RecurringFields = {
     description: form.description.trim(),
     day: form.day as number,
-    amount: form.amount as number,
-    currency_id: form.currency_id,
-    account_id: form.account_id,
-    category_id: form.category_id,
+    amount: detail.length > 0 ? linesTotal(detail) : (form.amount as number),
     notes: form.notes ?? '',
+    detail,
   };
+  if (detail.length === 0) {
+    out.currency_id = form.currency_id;
+    out.account_id = form.account_id;
+    out.category_id = form.category_id;
+  }
   if (props.kind === 'expense') out.scheduledPayment = form.scheduledPayment;
   return out;
 }
@@ -477,9 +510,7 @@ const changed = computed<SyncedField[]>(() =>
   original.value && step.value === 'apply' ? changedFields(props.kind, original.value, fields()) : [],
 );
 
-const updatable = computed(() =>
-  linkedEntries.value.filter((e) => !hasDetail(e) && differsFrom(e, fields(), changed.value)),
-);
+const updatable = computed(() => linkedEntries.value.filter((e) => differsFrom(e, fields(), changed.value)));
 
 const applyEntries = computed(() => {
   const fromKey = apply.from ? monthKey(apply.from) : -Infinity;
@@ -509,7 +540,7 @@ function currencyCode(id: string | null | undefined): string | undefined {
 function describe(field: SyncedField, source: RecurringFields): string {
   switch (field) {
     case 'amount':
-      return formatCurrency(source.amount, currencyCode(source.currency_id));
+      return formatCurrency(source.amount, currencyCode(source.currency_id ?? source.detail?.[0]?.currency_id));
     case 'day':
       return String(source.day);
     case 'account_id':
@@ -522,9 +553,26 @@ function describe(field: SyncedField, source: RecurringFields): string {
       return source.scheduledPayment ? t('ui.recurring.apply.yes') : t('ui.recurring.apply.no');
     case 'notes':
       return source.notes || t('ui.recurring.apply.empty');
+    case 'detail':
+      return describeLines(source.detail, false);
     default:
       return source.description;
   }
+}
+
+// "Electricity €60.00, Water €25.00", with each line's account and category
+// when those are all that changed.
+function describeLines(lines: RecurringLine[] | undefined, withRefs: boolean): string {
+  if (!lines?.length) return t('ui.recurring.apply.noLines');
+  return lines
+    .map((l) => {
+      const text = `${l.description} ${formatCurrency(l.amount, currencyCode(l.currency_id))}`;
+      if (!withRefs) return text;
+      const account = accounts.value.find((a) => a._id === l.account_id)?.name ?? '—';
+      const category = categories.value.find((c) => c._id === l.category_id)?.name ?? '—';
+      return `${text} (${account} · ${category})`;
+    })
+    .join(', ');
 }
 
 const fieldLabels: Record<SyncedField, string> = {
@@ -536,18 +584,26 @@ const fieldLabels: Record<SyncedField, string> = {
   currency_id: 'common.fields.currency',
   scheduledPayment: 'expenses.directDebit',
   notes: 'common.fields.notes',
+  detail: 'ui.dialog.lines',
 };
 
 const changes = computed(() => {
   const before = original.value;
   if (!before) return [];
   const after = fields();
-  return changed.value.map((field) => ({
-    field,
-    label: t(fieldLabels[field]),
-    before: describe(field, before),
-    after: describe(field, after),
-  }));
+  // Account, category and currency are part of the lines when either version is split.
+  const partOfLines = changed.value.includes('detail') && (hasDetail(before) || hasDetail(after));
+  return changed.value
+    .filter((field) => !(partOfLines && (field === 'account_id' || field === 'category_id' || field === 'currency_id')))
+    .map((field) => {
+      let beforeText = describe(field, before);
+      let afterText = describe(field, after);
+      if (field === 'detail' && beforeText === afterText) {
+        beforeText = describeLines(before.detail, true);
+        afterText = describeLines(after.detail, true);
+      }
+      return { field, label: t(fieldLabels[field]), before: beforeText, after: afterText };
+    });
 });
 
 async function handleSubmit() {
@@ -561,7 +617,7 @@ async function handleSubmit() {
   if (props.mode === 'edit') {
     if (!original.value) return;
     const willChange = changedFields(props.kind, original.value, fields());
-    const anyToUpdate = linkedEntries.value.some((e) => !hasDetail(e) && differsFrom(e, fields(), willChange));
+    const anyToUpdate = linkedEntries.value.some((e) => differsFrom(e, fields(), willChange));
     if (willChange.length === 0 || !anyToUpdate) {
       await saveEdit([]);
       return;

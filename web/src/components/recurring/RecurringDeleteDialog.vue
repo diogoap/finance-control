@@ -41,10 +41,11 @@ import Checkbox from 'primevue/checkbox';
 import ProgressSpinner from 'primevue/progressspinner';
 import { useRecurring, type Recurring, type RecurringKind } from '../../composables/useRecurring';
 import { formatMonthYear, fromApiDate, toApiDate } from '../../lib/dateUtils';
-import { hasDetail, monthKey, startOfMonth } from '../../lib/recurring';
+import { hasDoneLine, monthKey, startOfMonth } from '../../lib/recurring';
 
 // Deletes a recurring item. Its entries stay, unlinked, unless the user also
-// deletes the open ones from this month on (the same ones the API deletes).
+// deletes the open ones from this month on, leaving out any with a line
+// already paid or received (the same ones the API deletes).
 
 const props = defineProps<{
   visible: boolean;
@@ -78,7 +79,10 @@ watch(
     try {
       const entries = await recurringApi.entries(recurring._id);
       openCount.value = entries.filter(
-        (e) => e.status === 'Em aberto' && !hasDetail(e) && monthKey(fromApiDate(e.dueDate)) >= monthKey(fromMonth.value),
+        (e) =>
+          e.status === 'Em aberto' &&
+          !hasDoneLine(props.kind, e) &&
+          monthKey(fromApiDate(e.dueDate)) >= monthKey(fromMonth.value),
       ).length;
     } catch (err) {
       emit('load-error', extractStatus(err));

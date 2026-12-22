@@ -40,11 +40,14 @@
           </div>
         </template>
         <template #meta>
-          <AccountIcon v-if="item._account" :account="item._account" size="xs" />
-          <span class="truncate">{{ item._category?.name }}</span>
+          <AccountIcons :accounts="accountsOf(item)" size="xs" />
+          <span class="truncate">{{ item._categoryNames }}</span>
         </template>
         <template #amount>
-          <MoneyAmount :value="item.amount" :currency="item._currency?.currencyCode" />
+          <MoneyAmount
+            :value="item.amount"
+            :currency="(item._currency ?? item.detail?.[0]?._currency)?.currencyCode"
+          />
         </template>
         <template #status>
           <span class="flex items-center gap-1.5">
@@ -84,12 +87,13 @@ import Menu from 'primevue/menu';
 import ProgressSpinner from 'primevue/progressspinner';
 import type { MenuItem } from 'primevue/menuitem';
 import { useI18n } from 'vue-i18n';
-import AccountIcon from '../ui/AccountIcon.vue';
+import AccountIcons from '../ui/AccountIcons.vue';
 import EmptyState from '../ui/EmptyState.vue';
 import ListCard from '../ui/ListCard.vue';
 import MoneyAmount from '../ui/MoneyAmount.vue';
 import StatusTag from '../ui/StatusTag.vue';
 import { useRecurring, type Recurring, type RecurringKind } from '../../composables/useRecurring';
+import { accountsOf } from '../../lib/accountIcons';
 import { formatMonthYear, fromApiDate } from '../../lib/dateUtils';
 import { monthKey } from '../../lib/recurring';
 import type { StatusInfo } from '../../lib/statusTags';

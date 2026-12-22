@@ -313,7 +313,6 @@ const rowMenuItems = computed<MenuItem[]>(() => {
       : {
           label: t('ui.recurring.menu.make'),
           icon: 'pi pi-calendar-clock',
-          visible: row.detail.length === 0,
           command: () => recurring.value?.makeRecurring(row),
         },
     { separator: true },

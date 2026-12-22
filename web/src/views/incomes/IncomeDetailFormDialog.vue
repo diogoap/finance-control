@@ -93,7 +93,7 @@
         }}</small>
       </div>
 
-      <div class="flex flex-col gap-1 max-w-[14rem]">
+      <div v-if="!hideStatus" class="flex flex-col gap-1 max-w-[14rem]">
         <label for="incomeDetailStatus" class="text-sm font-medium">{{ $t('common.fields.status') }}</label>
         <Select
           id="incomeDetailStatus"
@@ -141,6 +141,8 @@ const props = defineProps<{
   mode: Mode;
   detail: IncomeDetail | null;
   defaults?: { account_id?: string; category_id?: string; currency_id?: string } | null;
+  /** For lines of a recurring item, which have no status. */
+  hideStatus?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -202,7 +204,7 @@ const errors = computed<Record<string, string>>(() => {
   if (!form.amount || form.amount <= 0) out.amount = t('common.errors.requiredField', { field: t('common.fields.amount') });
   if (!form.account_id) out.account_id = t('common.errors.requiredField', { field: t('common.fields.account') });
   if (!form.category_id) out.category_id = t('common.errors.requiredField', { field: t('common.fields.category') });
-  if (!form.status) out.status = t('common.errors.requiredField', { field: t('common.fields.status') });
+  if (!props.hideStatus && !form.status) out.status = t('common.errors.requiredField', { field: t('common.fields.status') });
   return out;
 });
 

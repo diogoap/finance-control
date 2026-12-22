@@ -5,6 +5,7 @@ import type {
   RecurringFields,
   RecurringKind,
 } from '../composables/useRecurring';
+import type { LineValues } from './splitLines';
 
 // Rules shared by the recurring dialogs. The API (api/services/recurringService.js)
 // applies the same ones, so what the dialogs preview is what gets saved.
@@ -74,13 +75,27 @@ export const SYNCED_FIELDS = [
   'currency_id',
   'scheduledPayment',
   'notes',
+  'detail',
 ] as const;
 
 export type SyncedField = (typeof SYNCED_FIELDS)[number];
 
+/** What a split entry gets from its lines. */
+const MONEY_FIELDS: SyncedField[] = ['amount', 'account_id', 'category_id', 'currency_id', 'detail'];
+
+/** The same lines in any order give the same key. */
+export function linesKey(lines: LineValues[] | undefined): string {
+  return JSON.stringify(
+    (lines ?? [])
+      .map((l) => JSON.stringify([l.description, l.amount, l.account_id ?? '', l.category_id ?? '', l.currency_id ?? '']))
+      .sort(),
+  );
+}
+
 function comparable(source: Partial<RecurringFields>, field: SyncedField): string | number | boolean {
   if (field === 'notes') return source.notes ?? '';
   if (field === 'scheduledPayment') return !!source.scheduledPayment;
+  if (field === 'detail') return linesKey(source.detail);
   return source[field] ?? '';
 }
 
@@ -95,6 +110,7 @@ function entryValue(entry: RecurringEntry, field: SyncedField): string | number 
   if (field === 'day') return fromApiDate(entry.dueDate).getDate();
   if (field === 'notes') return entry.notes ?? '';
   if (field === 'scheduledPayment') return !!entry.scheduledPayment;
+  if (field === 'detail') return linesKey(entry.detail);
   return entry[field] ?? '';
 }
 
@@ -109,9 +125,17 @@ export function movedDueDate(entry: Pick<RecurringEntry, 'dueDate'>, day: number
   return toApiDate(new Date(due.getFullYear(), due.getMonth(), dayInMonth(day, due.getFullYear(), due.getMonth())));
 }
 
-/** Whether the entry differs from `template` in any of `fields`. */
+/**
+ * Whether the entry differs from `template` in any of `fields`. When the lines
+ * change, or only one of the two is split, the entry takes all of the money
+ * fields (as the API does), so all of them are compared.
+ */
 export function differsFrom(entry: RecurringEntry, template: RecurringFields, fields: SyncedField[]): boolean {
-  return fields.some((field) => {
+  const reshape =
+    fields.some((f) => MONEY_FIELDS.includes(f)) &&
+    (fields.includes('detail') || hasDetail(entry) !== hasDetail(template));
+  const checked = reshape ? [...new Set([...fields, ...MONEY_FIELDS])] : fields;
+  return checked.some((field) => {
     if (field === 'day') {
       const due = fromApiDate(entry.dueDate);
       return due.getDate() !== dayInMonth(template.day, due.getFullYear(), due.getMonth());
@@ -124,8 +148,13 @@ export function isDone(kind: RecurringKind, entry: Pick<RecurringEntry, 'status'
   return entry.status === (kind === 'expense' ? 'Pago' : 'Recebido');
 }
 
-export function hasDetail(entry: Pick<RecurringEntry, 'detail'>): boolean {
+export function hasDetail(entry: { detail?: unknown[] }): boolean {
   return (entry.detail?.length ?? 0) > 0;
+}
+
+/** Whether any line is already paid or received. */
+export function hasDoneLine(kind: RecurringKind, entry: Pick<RecurringEntry, 'detail'>): boolean {
+  return (entry.detail ?? []).some((line) => isDone(kind, line));
 }
 
 /** "Energy [3/12]" → "Energy", as the API matches descriptions. */
